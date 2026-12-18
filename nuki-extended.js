@@ -616,6 +616,12 @@ function getBridgeApi(bridge) {
                 role: 'channel',
             });
             library.readData('', payload, bridge.data.path);
+            if (payload.serverConnected !== undefined) {
+                library.set(
+                    { ...library.getNode('serverUnreachable'), node: `${bridge.data.path}.unreachable` },
+                    !payload.serverConnected,
+                );
+            }
         })
         .catch(err => {
             adapter.log.warn(

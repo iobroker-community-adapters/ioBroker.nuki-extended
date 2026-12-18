@@ -109,6 +109,12 @@ module.exports = {
         type: 'boolean',
         role: 'indicator.reachable',
     },
+    serverUnreachable: {
+        state: 'unreachable',
+        description: 'Flag indicating whether the bridge is NOT connected to the Nuki server (inverted _connected)',
+        type: 'boolean',
+        role: 'indicator.maintenance.unreach',
+    },
     wlanConnected: { description: 'Flag indicating whether connected to WLAN', type: 'boolean', role: 'indicator' },
 
     'versions.firmwareVersion': {
