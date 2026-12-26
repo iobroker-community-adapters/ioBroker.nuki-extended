@@ -89,7 +89,8 @@ function startAdapter(options) {
             }
 
             // start
-            library.set(Library.CONNECTION, true);
+            // force, as the cache holds the value of the previous run and would suppress the write (#536)
+            library.set(Library.CONNECTION, true, { force: true });
             initNukiAPIs();
         });
     });
@@ -166,8 +167,8 @@ function startAdapter(options) {
         }
 
         // apply an action on the door
-        let lockAction = Object.values(_LOCK.ACTIONS).indexOf(state.replace(/_/g, ' '));
-        let openerAction = Object.values(_OPENER.ACTIONS).indexOf(state.replace(/_/g, ' '));
+        let lockAction = NukiTools.getActionId(_LOCK.ACTIONS, state);
+        let openerAction = NukiTools.getActionId(_OPENER.ACTIONS, state);
 
         if (state !== '_ACTION' && (lockAction > -1 || openerAction > -1)) {
             state = '_ACTION';
