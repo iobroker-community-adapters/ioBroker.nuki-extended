@@ -1,7 +1,7 @@
 import type { AdapterInstance } from '@iobroker/adapter-core';
 import express, { type Request, type Response } from 'express';
-import ip from 'ip';
 import type { Server } from 'node:http';
+import { networkInterfaces } from 'node:os';
 import { Bridge, type Callback } from 'nuki-bridge-api';
 import { Library } from './library';
 import type { NukiDevices } from './nuki-tools';
@@ -29,6 +29,12 @@ interface NukiBridge {
     infoRead: boolean;
     /** The last request of the info failed */
     infoFailed: boolean;
+}
+
+/** Get the first external IPv4 address of this host */
+function getOwnIp(): string {
+    const addresses = Object.values(networkInterfaces()).flatMap(list => list || []);
+    return addresses.find(({ family, internal }) => family === 'IPv4' && !internal)?.address || '127.0.0.1';
 }
 
 /** Reads the devices from the Nuki bridges and receives their callbacks */
@@ -196,7 +202,7 @@ export class BridgeApi {
         }
 
         this.library.set(this.library.getNode('bridgeApiCallback'), true);
-        const callbackIp = this.adapter.config.callbackIp || ip.address();
+        const callbackIp = this.adapter.config.callbackIp || getOwnIp();
         const url = `http://${callbackIp}:${this.callbackPort}/nuki-api-bridge`; // NOTE: https is not supported according to API documentation
 
         if (bridge.callbacks.some(cb => cb.url === url)) {
