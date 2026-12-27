@@ -6,6 +6,7 @@ import { LOCK } from './lib/lock';
 import { NODES } from './lib/nodes';
 import { getActionId, NukiDevices } from './lib/nuki-tools';
 import { OPENER } from './lib/opener';
+import { migrateTokens } from './lib/secrets';
 import { errorMessage, type NukiAction, type NukiDevice } from './lib/types';
 import { WebApi } from './lib/web-api';
 
@@ -30,6 +31,8 @@ class NukiExtended extends utils.Adapter {
     }
 
     private async onReady(): Promise<void> {
+        await migrateTokens(this);
+
         this.library = new Library(this, { nodes: NODES });
         this.devices = new NukiDevices(this, this.library);
         this.webApi = new WebApi(this, this.library, this.devices);
