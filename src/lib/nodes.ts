@@ -324,7 +324,7 @@ export const NODES: Record<string, NodeDefinition> = {
 
     'users.allowedFromDate': { description: 'The allowed from date', role: 'text' },
     'users.allowedUntilDate': { description: 'The allowed until date', role: 'text' },
-    'users.allowedWeekDays': { description: 'The allowed weekdays', role: 'value' }, // {64: 'Monday', 32: 'Tuesday', 16: 'Wednesday', 8: 'Thursday', 4: 'Friday', 2: 'Saturday', 1: 'Sunday'}
+    'users.allowedWeekDays': { description: 'The allowed weekdays', role: 'value', type: 'number' }, // {64: 'Monday', 32: 'Tuesday', 16: 'Wednesday', 8: 'Thursday', 4: 'Friday', 2: 'Saturday', 1: 'Sunday'}
     'users.allowedFromTime': {
         description: 'The allowed from time (in minutes from midnight)',
 

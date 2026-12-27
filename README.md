@@ -173,7 +173,7 @@ A lock will be created as device with the name pattern ```door__<name of door>``
 |:------- |:----- |:----------------------------- |
 | state | - | Current status of the lock |
 | state | batteryCritical | States critical battery level |
-| state | closed | Indication if door is closed (boolean of doorState) |
+| state | closed | Indication if door is closed (boolean of doorState), only with door sensor |
 | state | doorState | Current door-state of the Nuki |
 | state | lastAction | Last triggered action |
 | state | lockState | Current lock-state of the Nuki |
@@ -515,6 +515,11 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 - (GermanBluefox) The configuration dialog was redesigned (JsonConfig). The existing settings are kept
 - (GermanBluefox) The instance is shown as not connected, if neither a bridge nor the Nuki Web API is configured
 - (GermanBluefox) An interval below 5 seconds for polling the Nuki Web API is set to 5 seconds
+- (GermanBluefox) Actions are sent via the Nuki Web API, if the device is not known by a bridge (#403, #255)
+- (GermanBluefox) The devices are read once at the start, if the polling of the Nuki Web API is turned off (#324)
+- (GermanBluefox) Wrong types of existing states are corrected (#209)
+- (GermanBluefox) The battery states are written with all received data, so their time can be checked (#99)
+- (GermanBluefox) `closed` is also updated via the Nuki Bridge API
 - (ooooli) Every ring of the Opener is written to `ringState` and not only the first one
 
 Please see [release page](https://github.com/Zefau/ioBroker.nuki-extended/releases) for changelog and detailed information.

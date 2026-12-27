@@ -41,6 +41,8 @@ export class Library {
     /** Last known values. `null`: the object was created, but it has no value yet */
     private states: Record<string, CachedState | null | undefined> = {};
     private readonly subscriptions: string[] = [];
+    /** Types of the states that were created in previous runs */
+    private readonly oldTypes = new Map<string, ioBroker.CommonType>();
 
     /**
      * @param adapter instance of the adapter
@@ -79,6 +81,13 @@ export class Library {
         const states = await this.adapter.getStatesAsync(`${this.adapter.namespace}.*`);
         for (const [stateId, state] of Object.entries(states || {})) {
             this.setDeviceState(stateId.replace(`${this.adapter.namespace}.`, ''), state?.val);
+        }
+
+        const objects = await this.adapter.getAdapterObjectsAsync();
+        for (const [objectId, object] of Object.entries(objects)) {
+            if (object.type === 'state') {
+                this.oldTypes.set(objectId.replace(`${this.adapter.namespace}.`, ''), object.common.type);
+            }
         }
     }
 
@@ -206,16 +215,41 @@ export class Library {
     set(node: NodeDefinition, value?: unknown, options: SetOptions = {}): void {
         const id = node.node;
         if (id && this.states[id] !== undefined) {
-            this.setValue(id, value, options);
+            this.setTypedValue(id, node, value, options);
             this.subscribe(id, options);
         } else if (!id || (node.name === undefined && node.description === undefined)) {
             this.adapter.log.error(`Error: State not properly defined (${JSON.stringify(node)})!`);
         } else {
             this.createNode(node, () => {
                 this.subscribe(id, options);
-                this.setValue(id, value, options);
+                this.setTypedValue(id, node, value, options);
             });
         }
+    }
+
+    /**
+     * Set a value and correct the type of the object before, if an older version has created it with a wrong type.
+     *
+     * @param id ID of the state
+     * @param node definition of the state
+     * @param value value to set
+     * @param options additional options
+     */
+    private setTypedValue(id: string, node: NodeDefinition, value: unknown, options: SetOptions): void {
+        const type = node.common?.type || node.type;
+        const oldType = this.oldTypes.get(id);
+        if (!type || !oldType || oldType === type || oldType === 'mixed' || typeof value !== type) {
+            this.setValue(id, value, options);
+            return;
+        }
+
+        this.oldTypes.delete(id);
+        this.adapter.log.debug(`Correct type of ${id} from ${oldType} to ${type}`);
+        this.adapter
+            .extendObject(id, { common: { type } })
+            .catch((e: unknown) => this.adapter.log.warn(`Cannot correct type of ${id}: ${String(e)}`))
+            // force, as the old value may only differ in its type
+            .finally(() => this.setValue(id, value, { ...options, force: true }));
     }
 
     private subscribe(id: string, options: SetOptions): void {
@@ -347,7 +381,8 @@ export class Library {
                 common: { ...node.common, write: isConfig },
             },
             data,
-            { subscribe: isConfig },
+            // the time of the battery values shows that the device is still alive, so always write them
+            { subscribe: isConfig, force: /\.state\.\w*battery\w*$/i.test(id) },
         );
     }
 

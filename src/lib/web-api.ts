@@ -6,13 +6,12 @@ import { errorMessage, type NukiPayload } from './types';
 
 /** Minimal interval for polling in seconds */
 const MIN_REFRESH_INTERVAL = 5;
-/** Delay in ms for reading the configuration after it was changed */
+/** Delay in ms for reading the devices after a change */
 const REFRESH_DELAY_AFTER_CHANGE = 3000;
 
 /** Reads the devices from the Nuki Web API and writes their configuration */
 export class WebApi {
-    /** The Web API is polled */
-    active = false;
+    /** Set only if a token is configured */
     api: Nuki | null = null;
     private refreshInterval: ioBroker.Interval | undefined;
 
@@ -44,16 +43,15 @@ export class WebApi {
                 );
                 refresh = MIN_REFRESH_INTERVAL;
             }
-            this.active = true;
-
             this.adapter.log.info(`Polling Nuki Web API with a frequency of ${refresh}s.`);
             this.refreshInterval = this.adapter.setInterval(() => this.refresh(), Math.round(refresh * 1000));
-
-            // get locks
-            this.refresh();
+            this.library.set(this.library.getNode('webApiSync'), true, { force: true });
         } else {
-            this.adapter.log.info('Polling Nuki Web API deactivated.');
+            this.adapter.log.info('Polling Nuki Web API deactivated. The devices are only read once at the start.');
         }
+
+        // get locks
+        this.refresh();
         this.library.set(Library.CONNECTION, true);
     }
 
@@ -61,15 +59,14 @@ export class WebApi {
     unload(): void {
         this.adapter.clearInterval(this.refreshInterval);
         this.refreshInterval = undefined;
-        this.active = false;
+        this.api = null;
     }
 
     /** Read all devices and notifications */
     refresh(): void {
-        if (!this.active || !this.api) {
+        if (!this.api) {
             return;
         }
-        this.library.set(this.library.getNode('webApiSync'), true, { force: true });
         this.library.set(this.library.getNode('webApiLast'), getTimestamp());
 
         // get nukis
@@ -112,9 +109,9 @@ export class WebApi {
         }
 
         if (config.bridges?.length) {
-            // delete states (prefer Bridge API)
+            // delete states (prefer Bridge API), except for devices that are not known by a bridge
             delete payload.type;
-            if (payload.state) {
+            if (payload.state && this.devices.get(nukiHexId)?.instance) {
                 delete payload.state.state;
                 delete payload.state.mode;
             }
@@ -158,6 +155,11 @@ export class WebApi {
         }
     }
 
+    /** Read the devices after a change, as the servers of Nuki need some time to process it */
+    refreshAfterChange(): void {
+        this.adapter.setTimeout(() => this.refresh(), REFRESH_DELAY_AFTER_CHANGE);
+    }
+
     /**
      * Change the configuration of a device.
      *
@@ -182,7 +184,7 @@ export class WebApi {
 
         request
             .then(() => {
-                this.adapter.setTimeout(() => this.refresh(), REFRESH_DELAY_AFTER_CHANGE);
+                this.refreshAfterChange();
                 this.adapter.log.info(
                     `Set ${type === 'config' ? '' : 'advanced '}configuration ${attribute} to ${configuration[attribute]}.`,
                 );
