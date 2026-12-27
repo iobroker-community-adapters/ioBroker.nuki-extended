@@ -111,7 +111,7 @@ module.exports = {
     },
     serverUnreachable: {
         state: 'unreachable',
-        description: 'Flag indicating whether the bridge is NOT connected to the Nuki server (inverted _connected)',
+        description: 'Flag indicating whether the bridge is offline or not connected to the Nuki server',
         type: 'boolean',
         role: 'indicator.maintenance.unreach',
     },

@@ -76,7 +76,7 @@ A bridge will be created as device with the name pattern ```bridge__<name of bri
 | Channel | State | Description |
 |:------- |:----- |:----------- |
 | - | \_connected | Flag indicating whether or not the bridge is connected to the Nuki server |
-| - | unreachable | Flag indicating whether the bridge is NOT connected to the Nuki server (inverted \_connected) |
+| - | unreachable | Flag indicating whether the bridge is offline or not connected to the Nuki server (inverted \_connected, checked every minute) |
 | - | name | Name of the bridge / server |
 | - | bridgeId | ID of the bridge / server |
 | - | bridgeIp | IP address of the bridge |
@@ -501,7 +501,12 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 ## Changelog
 
 ### **WORK IN PROGRESS**
+- (copilot) Adapter requires js-controller >= 7.2.5 now
+- (copilot) Adapter requires admin >= 8.3.5 now
 - (copilot) Adapter requires node.js >= 22.19.0 now
+- (GermanBluefox) Fixed the actions LOCK_N_GO and LOCK_N_GO_WITH_UNLATCH (#562)
+- (GermanBluefox) Fixed `info.connection` being false after every second restart (#536)
+- (GermanBluefox) Replaced the deprecated `localLink` with `localLinks`
 - (GermanBluefox) Added state 'unreachable' (role 'indicator.maintenance.unreach') for bridges as inverted counterpart of '_connected' (#580)
 
 Please see [release page](https://github.com/Zefau/ioBroker.nuki-extended/releases) for changelog and detailed information.

@@ -23,11 +23,11 @@ const NukiTools = require('./lib/nuki-tools');
  * constants & variables initiation
  */
 const MAX_RETRY_ACTIONS = 3;
+const BRIDGE_CHECK_INTERVAL = 60 * 1000;
 
 let adapter;
 let library;
 let unloaded;
-let refreshCycleBridgeApi;
 
 let setup = [];
 let BRIDGES = {};
@@ -89,7 +89,8 @@ function startAdapter(options) {
             }
 
             // start
-            library.set(Library.CONNECTION, true);
+            // force, as the cache holds the value of the previous run and would suppress the write (#536)
+            library.set(Library.CONNECTION, true, { force: true });
             initNukiAPIs();
         });
     });
@@ -103,9 +104,7 @@ function startAdapter(options) {
             adapter.log.info('Adapter stopped und unloaded.');
             nukiWebApi.unload();
             unloaded = true;
-            if (refreshCycleBridgeApi) {
-                clearTimeout(refreshCycleBridgeApi);
-            }
+            Object.values(BRIDGES).forEach(bridge => adapter.clearTimeout(bridge.checkTimeout));
 
             callback();
         } catch {
@@ -166,8 +165,8 @@ function startAdapter(options) {
         }
 
         // apply an action on the door
-        let lockAction = Object.values(_LOCK.ACTIONS).indexOf(state.replace(/_/g, ' '));
-        let openerAction = Object.values(_OPENER.ACTIONS).indexOf(state.replace(/_/g, ' '));
+        let lockAction = NukiTools.getActionId(_LOCK.ACTIONS, state);
+        let openerAction = NukiTools.getActionId(_OPENER.ACTIONS, state);
 
         if (state !== '_ACTION' && (lockAction > -1 || openerAction > -1)) {
             state = '_ACTION';
@@ -566,17 +565,57 @@ function getBridgeApi(bridge) {
             }
         });
 
-    // get bridge info
+    // the bridge info is read independently of the retries for the list
+    if (!bridge.checkStarted) {
+        bridge.checkStarted = true;
+        getBridgeInfo(bridge);
+    }
+}
+
+/**
+ * Set whether the bridge is reachable, as `_connected` and inverted as `unreachable`.
+ *
+ * @param bridge
+ * @param {boolean} connected
+ */
+function setBridgeConnected(bridge, connected) {
+    library.set({ ...library.getNode('serverConnected'), node: `${bridge.data.path}._connected` }, connected);
+    library.set({ ...library.getNode('serverUnreachable'), node: `${bridge.data.path}.unreachable` }, !connected);
+}
+
+/**
+ * Retrieve the info of the bridge and check periodically, whether the bridge is still reachable.
+ *
+ * The request goes through the queue of the bridge instance, so it never runs in parallel to an action.
+ *
+ * @param bridge
+ */
+function getBridgeInfo(bridge) {
     bridge.instance
         .info()
-        .then(payload => {
-            // enrich payload
-            payload.name = bridge.data.bridge_name;
-            payload.ip = bridge.data.bridge_ip;
-            payload.port = bridge.data.bridge_port || 8080;
+        .then(
+            payload => {
+                bridge.infoFailed = false;
+                if (unloaded) {
+                    return;
+                }
+                if (payload.serverConnected !== undefined) {
+                    setBridgeConnected(bridge, payload.serverConnected === true);
+                }
 
-            // get log
-            /*
+                // all other values are only read once
+                if (bridge.infoRead) {
+                    return;
+                }
+                bridge.infoRead = true;
+
+                // enrich payload
+                payload.name = bridge.data.bridge_name;
+                payload.ip = bridge.data.bridge_ip;
+                payload.port = bridge.data.bridge_port || 8080;
+
+                // get log
+                /*
 			bridge.instance.log()
 				.then(log => {
 					adapter.log.warn(JSON.stringify(log));
@@ -587,47 +626,58 @@ function getBridgeApi(bridge) {
 				});
 			*/
 
-            // add bridge actions
-            payload.actions = payload.actions || {};
-            payload.actions.clearLog = false;
-            payload.actions.firmwareUpdate = false;
-            payload.actions.reboot = false;
+                // add bridge actions
+                payload.actions = payload.actions || {};
+                payload.actions.clearLog = false;
+                payload.actions.firmwareUpdate = false;
+                payload.actions.reboot = false;
 
-            // get bridge ID if not given
-            if (bridge.data.bridge_id === undefined || bridge.data.bridge_id === '') {
-                adapter.log.debug(`Adding missing Bridge ID for bridge with IP ${bridge.data.bridge_ip}.`);
-                bridge.data.bridge_id = payload.ids.serverId;
+                // get bridge ID if not given
+                if (bridge.data.bridge_id === undefined || bridge.data.bridge_id === '') {
+                    adapter.log.debug(`Adding missing Bridge ID for bridge with IP ${bridge.data.bridge_ip}.`);
+                    bridge.data.bridge_id = payload.ids.serverId;
 
-                // update bridge ID in configuration
-                adapter.getForeignObject(`system.adapter.${adapter.namespace}`, (err, obj) => {
-                    obj.native.bridges.forEach((entry, i) => {
-                        if (entry.bridge_ip === bridge.data.bridge_ip) {
-                            obj.native.bridges[i].bridge_id = bridge.data.bridge_id;
-                            adapter.setForeignObject(obj._id, obj);
-                        }
+                    // update bridge ID in configuration
+                    adapter.getForeignObject(`system.adapter.${adapter.namespace}`, (err, obj) => {
+                        obj.native.bridges.forEach((entry, i) => {
+                            if (entry.bridge_ip === bridge.data.bridge_ip) {
+                                obj.native.bridges[i].bridge_id = bridge.data.bridge_id;
+                                adapter.setForeignObject(obj._id, obj);
+                            }
+                        });
                     });
-                });
-            }
+                }
 
-            // set payload for bridge
-            library.set({
-                node: bridge.data.path,
-                description: `Bridge ${bridge.data.bridge_name ? `${bridge.data.bridge_name} ` : ''}(${bridge.data.bridge_ip})`,
-                role: 'channel',
-            });
-            library.readData('', payload, bridge.data.path);
-            if (payload.serverConnected !== undefined) {
-                library.set(
-                    { ...library.getNode('serverUnreachable'), node: `${bridge.data.path}.unreachable` },
-                    !payload.serverConnected,
+                // set payload for bridge
+                library.set({
+                    node: bridge.data.path,
+                    description: `Bridge ${bridge.data.bridge_name ? `${bridge.data.bridge_name} ` : ''}(${bridge.data.bridge_ip})`,
+                    role: 'channel',
+                });
+                library.readData('', payload, bridge.data.path);
+            },
+            err => {
+                if (unloaded) {
+                    return;
+                }
+                // do not flood the log, if the bridge stays offline
+                adapter.log[bridge.infoFailed ? 'debug' : 'warn'](
+                    `Failed retrieving /info from Nuki Bridge with name ${bridge.data.bridge_name} (forcePlainToken: ${bridge.instance.forcePlainToken === true})!`,
                 );
+                adapter.log.debug(`getBridgeInfo(): ${err.message}`);
+                bridge.infoFailed = true;
+
+                // with an HTTP error (e.g. 503, if the bridge is busy) the bridge has answered, so it is reachable
+                if (!err.response) {
+                    setBridgeConnected(bridge, false);
+                }
+            },
+        )
+        .catch(err => adapter.log.warn(`Cannot process info of the bridge ${bridge.data.bridge_name}: ${err.message}`))
+        .then(() => {
+            if (!unloaded) {
+                bridge.checkTimeout = adapter.setTimeout(() => getBridgeInfo(bridge), BRIDGE_CHECK_INTERVAL);
             }
-        })
-        .catch(err => {
-            adapter.log.warn(
-                `Failed retrieving /info from Nuki Bridge with name ${bridge.data.bridge_name} (forcePlainToken: ${bridge.instance.forcePlainToken === true})!`,
-            );
-            adapter.log.debug(`getBridgeApi(): ${err.message}`);
         });
 }
 

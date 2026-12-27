@@ -149,15 +149,17 @@
         "web": ">=1.7.1"
       },
       {
-        "js-controller": ">=6.0.11"
+        "js-controller": ">=7.2.5"
       }
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.7.22"
+        "admin": ">=8.3.5"
       }
     ],
-    "localLink": "%web_protocol%://%ip%:%web_port%/nuki-extended/index.html",
+    "localLinks": {
+      "_default": "%web_protocol%://%ip%:%web_port%/nuki-extended/index.html"
+    },
     "messagebox": true,
     "connectionType": "local",
     "dataSource": "push",
