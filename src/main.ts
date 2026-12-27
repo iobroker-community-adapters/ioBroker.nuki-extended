@@ -222,7 +222,8 @@ class NukiExtended extends utils.Adapter {
             this.log.debug(errorMessage(err));
 
             retry++;
-            if (retry >= MAX_RETRY_ACTIONS) {
+            // after a timeout the action may have been executed, so do not repeat it
+            if (retry >= MAX_RETRY_ACTIONS || (err instanceof Error && err.name === 'TimeoutError')) {
                 return;
             }
             if (api === 'bridge') {

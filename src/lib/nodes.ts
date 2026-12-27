@@ -298,7 +298,7 @@ export const NODES: Record<string, NodeDefinition> = {
         description: 'Indication if door is closed (boolean of doorState)',
         type: 'boolean',
         role: 'sensor.lock',
-        common: { states: { 0: 'false', 1: 'false', 2: 'true', 3: 'false', 4: 'true', 5: 'false' } },
+        common: { states: { 0: 'false', 1: 'false', 2: 'true', 3: 'false', 4: 'false', 5: 'false' } },
     },
 
     // SMARTLOCK - USERS

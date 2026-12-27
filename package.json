@@ -12,10 +12,8 @@
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.5.0",
-    "axios": "^1.23.0",
     "express": "^5.3.0",
-    "nuki-bridge-api": "^1.8.0",
-    "nuki-web-api": "^2.2.1"
+    "nuki-bridge-api": "^1.8.0"
   },
   "description": "Nuki Smart Lock 2.0 / 3.0",
   "devDependencies": {
