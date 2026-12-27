@@ -508,6 +508,8 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 - (GermanBluefox) Fixed `info.connection` being false after every second restart (#536)
 - (GermanBluefox) Replaced the deprecated `localLink` with `localLinks`
 - (GermanBluefox) Added state 'unreachable' (role 'indicator.maintenance.unreach') for bridges as inverted counterpart of '_connected' (#580)
+- (GermanBluefox) Action buttons are now reset after every use and not only after the first one
+- (GermanBluefox) Fixed a crash, if the callback cannot be added to the bridge, and report an occupied callback port
 
 Please see [release page](https://github.com/Zefau/ioBroker.nuki-extended/releases) for changelog and detailed information.
 

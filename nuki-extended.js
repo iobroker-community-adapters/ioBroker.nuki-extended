@@ -153,7 +153,7 @@ function startAdapter(options) {
                             `${BRIDGES[bridgeId].data.path}.callbacks.list`,
                             JSON.stringify(
                                 BRIDGES[bridgeId].callbacks.map(cb => {
-                                    return { id: cb.id, url: cb.url };
+                                    return { id: cb.callbackId, url: cb.url };
                                 }),
                             ),
                         );
@@ -175,7 +175,10 @@ function startAdapter(options) {
         }
 
         if (state === '_ACTION' && Number.isInteger(action) && action > 0 && object && object.ack !== true) {
-            library._setValue(node, false, true);
+            // reset the button or the action; the cache does not know the value written by the user
+            library._setValue(node.replace(`${adapter.namespace}.`, ''), node.endsWith('._ACTION') ? 0 : false, {
+                force: true,
+            });
             let nukiHexId = library.getDeviceState(`${path}.hex`);
 
             // ID or type could not be retrived
@@ -428,8 +431,10 @@ function initNukiAPIs() {
                 });
 
                 try {
-                    _http.listen(adapter.config.callbackPort, () =>
-                        adapter.log.info(`Listening for Nuki events on port ${adapter.config.callbackPort}.`),
+                    _http.listen(adapter.config.callbackPort, err =>
+                        err
+                            ? adapter.log.error(`Can not start webserver: ${err.message}`)
+                            : adapter.log.info(`Listening for Nuki events on port ${adapter.config.callbackPort}.`),
                     );
                 } catch (e) {
                     adapter.log.error(`Can not start webserver: ${e.message}`);
@@ -495,7 +500,8 @@ function getCallbacks(bridge) {
                             setCallbackNodes(bridge.data.bridge_id);
                         })
                         .catch(err => {
-                            if (err && err.error && err.error.message === 'callback already added') {
+                            const message = err?.error?.message || err?.message || String(err);
+                            if (message.includes('callback already added')) {
                                 adapter.log.debug(
                                     `Callback (with URL ${url}) already attached to Nuki Bridge with name ${bridge.data.bridge_name}.`,
                                 );
@@ -505,7 +511,7 @@ function getCallbacks(bridge) {
                                 );
                             } else {
                                 adapter.log.warn('Callback not attached due to error. See debug log for details.');
-                                adapter.log.debug(err.error.message);
+                                adapter.log.debug(message);
                             }
                         });
                 } else {
