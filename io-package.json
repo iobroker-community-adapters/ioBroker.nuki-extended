@@ -177,6 +177,14 @@
       "config": "json"
     }
   },
+  "protectedNative": [
+    "api_token",
+    "bridges.bridge_token"
+  ],
+  "encryptedNative": [
+    "api_token",
+    "bridges.bridge_token"
+  ],
   "native": {
     "bridges": [],
     "hashedToken": false,

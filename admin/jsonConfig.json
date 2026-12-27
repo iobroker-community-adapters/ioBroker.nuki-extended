@@ -92,7 +92,7 @@
                             "default": 8080
                         },
                         {
-                            "type": "text",
+                            "type": "password",
                             "attr": "bridge_token",
                             "title": "API token",
                             "width": "25%",
@@ -167,7 +167,7 @@
                     "xl": 12
                 },
                 "api_token": {
-                    "type": "text",
+                    "type": "password",
                     "newLine": true,
                     "label": "API token",
                     "xs": 12,

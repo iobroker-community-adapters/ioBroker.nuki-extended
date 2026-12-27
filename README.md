@@ -522,6 +522,7 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 - (GermanBluefox) `closed` is also updated via the Nuki Bridge API
 - (GermanBluefox) The requests to the Nuki Web API reuse their connections, so there are fewer DNS requests (#270)
 - (GermanBluefox) `closed` is `false`, if the state of the door is unknown
+- (GermanBluefox) The tokens are stored encrypted now. Existing tokens are taken over automatically (#558)
 - (ooooli) Every ring of the Opener is written to `ringState` and not only the first one
 
 Please see [release page](https://github.com/Zefau/ioBroker.nuki-extended/releases) for changelog and detailed information.
