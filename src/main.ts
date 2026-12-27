@@ -146,8 +146,8 @@ class NukiExtended extends utils.Adapter {
             return;
         }
 
-        const useWebApi = this.webApi.active && !this.config.bridges?.length;
-        void this.triggerAction(device, { id: action, name: actions[action] }, useWebApi ? 'web' : 'bridge');
+        // a device can be unknown to the configured bridges
+        void this.triggerAction(device, { id: action, name: actions[action] }, device.instance ? 'bridge' : 'web');
     }
 
     /**
@@ -159,7 +159,7 @@ class NukiExtended extends utils.Adapter {
      * @param value new value
      */
     private onConfigChange(node: string, path: string, attribute: string, value: ioBroker.StateValue): void {
-        if (!this.webApi.active) {
+        if (!this.webApi.api) {
             this.log.info('Nuki Web API needs to be configured to change configuration!');
             return;
         }
@@ -207,6 +207,10 @@ class NukiExtended extends utils.Adapter {
             } else if (api === 'web' && this.webApi.api) {
                 this.log.debug('Action applied on Web API.');
                 await this.webApi.api.setAction(device.smartlockId, action.id);
+                if (!device.instance) {
+                    // only the bridge reports changes by itself
+                    this.webApi.refreshAfterChange();
+                }
             } else {
                 this.log.warn('Neither Bridge API or Web API initialized!');
                 this.log.debug(`api: ${api}, device: ${device.path}, known by a bridge: ${!!device.instance}`);
@@ -227,7 +231,7 @@ class NukiExtended extends utils.Adapter {
                     this.log.info(`Try again (${retry}x) with Nuki Web API..`);
                     await this.triggerAction(device, action, 'web', retry);
                 }
-            } else {
+            } else if (device.instance) {
                 this.log.info(`Try again (${retry}x) in 10s with Nuki Bridge API..`);
                 this.setTimeout(() => void this.triggerAction(device, action, 'bridge', retry), RETRY_DELAY);
             }

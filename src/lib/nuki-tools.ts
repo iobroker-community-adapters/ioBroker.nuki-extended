@@ -214,6 +214,9 @@ export class NukiDevices {
             if (device.type === 'Smartlock' || device.type === 'Smart Door') {
                 if (state.doorState) {
                     state.closed = state.doorState;
+                } else if (state.doorsensorState > 1) {
+                    // Bridge API; 0 and 1: there is no active door sensor
+                    state.closed = state.doorsensorState;
                 }
                 if (state.state) {
                     state.locked = state.state;
