@@ -1,4 +1,5 @@
-module.exports = {
+/** States and actions of the Opener by their ID in the Nuki APIs */
+export const OPENER: Record<string, Record<number, string>> = {
     STATES: {
         0: 'UNTRAINED',
         1: 'ONLINE',

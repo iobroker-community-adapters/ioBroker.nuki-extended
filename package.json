@@ -12,13 +12,11 @@
   },
   "dependencies": {
     "@iobroker/adapter-core": "^3.5.0",
-    "body-parser": "^2.4.0",
+    "axios": "^1.23.0",
     "express": "^5.3.0",
     "ip": "^2.0.1",
     "nuki-bridge-api": "^1.8.0",
-    "nuki-web-api": "^2.2.1",
-    "request": "^2.88.2",
-    "request-promise": "^4.2.6"
+    "nuki-web-api": "^2.2.1"
   },
   "description": "Nuki Smart Lock 2.0 / 3.0",
   "devDependencies": {
@@ -29,10 +27,15 @@
     "@iobroker/adapter-dev": "^2.0.0",
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.6",
+    "@iobroker/types": "^8.0.2",
     "@tsconfig/node22": "^22.0.8",
+    "@types/express": "^5.0.6",
+    "@types/ip": "^1.1.3",
     "@types/node": "^22.20.8",
-    "typescript": "~6.0.3",
-    "@iobroker/types": "^8.0.2"
+    "rimraf": "^6.1.6",
+    "source-map-support": "^0.5.21",
+    "ts-node": "^10.9.2",
+    "typescript": "~6.0.3"
   },
   "homepage": "https://github.com/iobroker-community-adapters/ioBroker.nuki-extended",
   "keywords": [
@@ -44,18 +47,29 @@
     "Opener"
   ],
   "license": "MIT",
-  "main": "nuki-extended.js",
+  "main": "build/main.js",
+  "files": [
+    "admin{,/!(src)/**}/!(tsconfig|tsconfig.*|.eslintrc).{json,json5}",
+    "admin{,/!(src)/**}/*.{html,css,png,svg,jpg,js}",
+    "build/",
+    "www/",
+    "io-package.json",
+    "LICENSE"
+  ],
   "name": "iobroker.nuki-extended",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/iobroker-community-adapters/ioBroker.nuki-extended.git"
   },
   "scripts": {
-    "test:js": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\"",
+    "prebuild": "rimraf build",
+    "build": "build-adapter ts",
+    "watch": "build-adapter ts --watch",
+    "test:unit": "mocha --config test/mocharc.custom.json \"src/**/*.test.ts\"",
     "test:package": "mocha test/package --exit",
     "test:integration": "mocha test/integration --exit",
-    "test": "npm run test:js && npm run test:package",
-    "check": "tsc --noEmit -p tsconfig.check.json",
+    "test": "npm run test:unit && npm run test:package",
+    "check": "tsc --noEmit",
     "lint": "eslint -c eslint.config.mjs .",
     "translate": "translate-adapter",
     "release": "release-script"

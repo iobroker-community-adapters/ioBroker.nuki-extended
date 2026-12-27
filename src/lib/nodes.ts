@@ -1,7 +1,9 @@
-const LOCK = require(`${__dirname}/_LOCK.js`);
-const OPENER = require(`${__dirname}/_OPENER.js`);
+import { LOCK } from './lock';
+import { OPENER } from './opener';
+import type { NodeDefinition } from './types';
 
-module.exports = {
+/** Definitions of all known states. The key is the path in the payload of the Nuki APIs */
+export const NODES: Record<string, NodeDefinition> = {
     // CHANNELS
     bridges: { node: 'bridges', description: 'Nuki Bridges', role: 'channel' },
     smartlocks: { node: 'smartlocks', description: 'Nuki Smartlocks', role: 'channel' },
@@ -320,17 +322,17 @@ module.exports = {
     'users.updateDate': { state: 'dateUpdated', description: 'The update date', role: 'date' },
     'users.lastActiveDate': { state: 'datelastActive', description: 'The last active date', role: 'date' },
 
-    'users.allowedFromDate': { description: 'The allowed from date', status: 'allowedFromDate', role: 'text' },
-    'users.allowedUntilDate': { description: 'The allowed until date', status: 'allowedUntilDate', role: 'text' },
-    'users.allowedWeekDays': { description: 'The allowed weekdays', status: 'allowedWeekDays', role: 'value' }, // {64: 'Monday', 32: 'Tuesday', 16: 'Wednesday', 8: 'Thursday', 4: 'Friday', 2: 'Saturday', 1: 'Sunday'}
+    'users.allowedFromDate': { description: 'The allowed from date', role: 'text' },
+    'users.allowedUntilDate': { description: 'The allowed until date', role: 'text' },
+    'users.allowedWeekDays': { description: 'The allowed weekdays', role: 'value' }, // {64: 'Monday', 32: 'Tuesday', 16: 'Wednesday', 8: 'Thursday', 4: 'Friday', 2: 'Saturday', 1: 'Sunday'}
     'users.allowedFromTime': {
         description: 'The allowed from time (in minutes from midnight)',
-        status: 'allowedFromTime',
+
         role: 'value',
     },
     'users.allowedUntilTime': {
         description: 'The allowed until time (in minutes from midnight)',
-        status: 'allowedUntilTime',
+
         role: 'value',
     },
 

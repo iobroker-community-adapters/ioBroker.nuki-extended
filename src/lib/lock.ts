@@ -1,4 +1,5 @@
-module.exports = {
+/** States and actions of the Smart Lock by their ID in the Nuki APIs */
+export const LOCK: Record<string, Record<number, string>> = {
     STATES: {
         0: 'UNCALIBRATED',
         1: 'LOCKED',
