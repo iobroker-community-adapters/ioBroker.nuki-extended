@@ -1,6 +1,9 @@
+import type { AdapterInstance } from '@iobroker/adapter-core';
 import assert from 'node:assert/strict';
+import { Library } from './library';
 import { LOCK } from './lock';
-import { getActionId, getActionStateName, getNukiHex } from './nuki-tools';
+import { NODES } from './nodes';
+import { getActionId, getActionStateName, getNukiHex, NukiDevices } from './nuki-tools';
 import { OPENER } from './opener';
 
 describe('getActionId', () => {
@@ -21,5 +24,68 @@ describe('getNukiHex', () => {
     it('is the same for the IDs of the Bridge API and of the Web API', () => {
         assert.equal(getNukiHex(0x1234abcd), '1234abcd');
         assert.equal(getNukiHex(0x41234abcd), '1234abcd');
+    });
+});
+
+describe('Ring of the Opener', () => {
+    const RING_STATE = 'openers.door.state.ringState';
+    let library: Library;
+    let devices: NukiDevices;
+    let rings: unknown[];
+
+    beforeEach(() => {
+        rings = [];
+        const adapter = {
+            namespace: 'nuki-extended.0',
+            log: { debug: () => {}, warn: () => {}, error: () => {} },
+            subscribeStates: () => {},
+            setObjectNotExists: (_id: string, _obj: unknown, callback: () => void) => callback(),
+            setState: (id: string, state: { val: unknown }) => {
+                if (id === RING_STATE) {
+                    rings.push(state.val);
+                }
+                return Promise.resolve(id);
+            },
+        } as unknown as AdapterInstance;
+        library = new Library(adapter, { nodes: NODES });
+        devices = new NukiDevices(adapter, library);
+    });
+
+    function update(ringactionTimestamp: string, ringactionState = true): void {
+        devices.update({
+            nukiId: 5,
+            name: 'Door',
+            deviceType: 2,
+            state: { state: 1, ringactionState, ringactionTimestamp },
+        });
+    }
+
+    it('writes every new ring', () => {
+        update('2026-01-01T10:00:00+00:00');
+        update('2026-01-01T10:05:00+00:00');
+        assert.deepEqual(rings, [true, true]);
+    });
+
+    it('does not repeat a known ring, also with another time format or after an older one', () => {
+        update('2026-01-01T10:05:00+00:00');
+        update('2026-01-01T10:05:00.000Z');
+        update('2026-01-01T10:00:00+00:00');
+        update('2026-01-01T10:05:00+00:00');
+        assert.deepEqual(rings, [true]);
+    });
+
+    it('writes no ring, if only the time is new', () => {
+        update('2026-01-01T10:00:00+00:00', false);
+        update('2026-01-01T10:05:00+00:00', false);
+        assert.deepEqual(rings, [false]);
+    });
+
+    it('does not repeat the ring of the previous run after a restart', () => {
+        library.setDeviceState(RING_STATE, true);
+        library.setDeviceState('openers.door.state.ringStateUpdate', '2026-01-01T10:00:00+00:00');
+        update('2026-01-01T10:00:00+00:00');
+        assert.deepEqual(rings, []);
+        update('2026-01-01T10:05:00+00:00');
+        assert.deepEqual(rings, [true]);
     });
 });

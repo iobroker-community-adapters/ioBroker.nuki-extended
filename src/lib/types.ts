@@ -46,6 +46,8 @@ export interface NukiDevice {
     /** ID of the channel of the device */
     path: string;
     bridge: string | number | null;
+    /** Time of the last ring in ms */
+    lastRing?: number;
     /** Set only if the device is known by a bridge */
     instance?: Nuki;
     config?: Record<string, any>;

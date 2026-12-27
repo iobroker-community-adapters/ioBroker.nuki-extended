@@ -138,6 +138,32 @@ export class NukiDevices {
     }
 
     /**
+     * Ensure that every ring is written.
+     *
+     * A ring is an event: the API reports `true` again for every ring, only the timestamp advances. As unchanged
+     * values are not written, the cached value must be reset for a new ring.
+     *
+     * @param device the device
+     * @param state state of the payload
+     */
+    private checkRing(device: NukiDevice, state: Record<string, any>): void {
+        const time = new Date(state.ringactionTimestamp).getTime();
+        if (!time) {
+            return; // no opener or no ring yet
+        }
+        const ringState = `${device.path}.state.ringState`;
+        const lastRing =
+            device.lastRing ??
+            (new Date(this.library.getDeviceState(`${device.path}.state.ringStateUpdate`)).getTime() || 0);
+
+        // compare the time and not the text, as the APIs may differ in the format or deliver an older ring
+        if (time > lastRing && this.library.getDeviceState(ringState)) {
+            this.library.setDeviceState(ringState, null);
+        }
+        device.lastRing = Math.max(time, lastRing);
+    }
+
+    /**
      * Update the states of a device based on the payload of an API.
      *
      * @param payload payload of one of the APIs
@@ -196,6 +222,8 @@ export class NukiDevices {
             if (state.state && state.state !== this.library.getDeviceState(`${device.path}.state.lockState`)) {
                 state.lastStateUpdate = Date.now();
             }
+
+            this.checkRing(device, state);
 
             // remove unnecessary states
             delete state.stateName;
