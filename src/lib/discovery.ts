@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { requestJson } from './http';
 import { errorMessage } from './types';
 
 const DISCOVERY_URL = 'https://api.nuki.io/discover/bridges';
@@ -26,8 +26,8 @@ export interface SearchResult {
 
 /** Find all bridges in the local network */
 export async function discoverBridges(): Promise<DiscoveredBridge[]> {
-    const response = await axios.get<{ bridges: DiscoveredBridge[] }>(DISCOVERY_URL, { timeout: DISCOVERY_TIMEOUT });
-    return response.data.bridges;
+    const answer = await requestJson<{ bridges: DiscoveredBridge[] }>(DISCOVERY_URL, { timeout: DISCOVERY_TIMEOUT });
+    return answer?.bridges || [];
 }
 
 /**
@@ -37,8 +37,8 @@ export async function discoverBridges(): Promise<DiscoveredBridge[]> {
  * @param port port of the bridge
  */
 export async function requestBridgeToken(ip: string, port: number | string): Promise<string | undefined> {
-    const response = await axios.get<{ token?: string }>(`http://${ip}:${port}/auth`, { timeout: AUTH_TIMEOUT });
-    return response.data.token;
+    const answer = await requestJson<{ token?: string }>(`http://${ip}:${port}/auth`, { timeout: AUTH_TIMEOUT });
+    return answer?.token;
 }
 
 /**

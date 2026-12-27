@@ -70,7 +70,10 @@ export interface NukiAction {
  */
 export function errorMessage(err: unknown): string {
     if (err instanceof Error) {
-        return err.message;
+        // fetch reports only "fetch failed", the reason is in the cause
+        const cause = err.cause as NodeJS.ErrnoException | undefined;
+        const reason = cause?.message || cause?.code;
+        return reason ? `${err.message}: ${reason}` : err.message;
     }
     return typeof err === 'string' ? err : JSON.stringify(err);
 }

@@ -1,7 +1,7 @@
 import type { AdapterInstance } from '@iobroker/adapter-core';
-import Nuki from 'nuki-web-api';
 import { Library } from './library';
 import { getNukiHex, type NukiDevices } from './nuki-tools';
+import { NukiWebClient } from './nuki-web-client';
 import { errorMessage, type NukiPayload } from './types';
 
 /** Minimal interval for polling in seconds */
@@ -12,8 +12,11 @@ const REFRESH_DELAY_AFTER_CHANGE = 3000;
 /** Reads the devices from the Nuki Web API and writes their configuration */
 export class WebApi {
     /** Set only if a token is configured */
-    api: Nuki | null = null;
+    api: NukiWebClient | null = null;
     private refreshInterval: ioBroker.Interval | undefined;
+    private refreshing = false;
+    /** Refresh again, as something has changed during the running refresh */
+    private refreshAgain = false;
 
     /**
      * @param adapter instance of the adapter
@@ -33,7 +36,7 @@ export class WebApi {
             this.adapter.log.info('No Nuki Web API token provided.');
             return;
         }
-        this.api = new Nuki(config.api_token);
+        this.api = new NukiWebClient(config.api_token);
 
         let refresh = Number(config.refreshWebApi) || 0;
         if (refresh > 0) {
@@ -59,6 +62,7 @@ export class WebApi {
     unload(): void {
         this.adapter.clearInterval(this.refreshInterval);
         this.refreshInterval = undefined;
+        this.api?.close();
         this.api = null;
     }
 
@@ -67,19 +71,41 @@ export class WebApi {
         if (!this.api) {
             return;
         }
+        if (this.refreshing) {
+            this.refreshAgain = true;
+            return;
+        }
+        this.refreshing = true;
+        void this.readAll().finally(() => {
+            this.refreshing = false;
+            if (this.refreshAgain) {
+                this.refreshAgain = false;
+                this.refresh();
+            }
+        });
+    }
+
+    /** All requests are executed one after another, so they reuse the connections and need fewer DNS requests (#270) */
+    private async readAll(): Promise<void> {
         this.library.set(this.library.getNode('webApiLast'), getTimestamp());
 
         // get nukis
         this.adapter.log.silly('getWebApi(): Retrieving from Nuki Web API..');
-        this.request('smartlocks', async api => {
+        await this.request('smartlocks', async api => {
             const smartlocks = await api.getSmartlocks();
             this.adapter.log.debug(`getWebApi(): ${JSON.stringify(smartlocks)}`);
-            smartlocks.forEach(smartlock => this.processSmartlock(smartlock));
+            // write the states of all devices first, as the details need further requests
+            const paths = smartlocks.map(smartlock => this.processSmartlock(smartlock));
+            for (const [i, path] of paths.entries()) {
+                if (path) {
+                    await this.readDetails(smartlocks[i].smartlockId, path);
+                }
+            }
         });
 
         // get notifications
-        this.request('notifications', async api =>
-            this.library.readData('notifications', await api.getNotification(), 'info'),
+        await this.request('notifications', async api =>
+            this.library.readData('notifications', await api.getNotifications(), 'info'),
         );
     }
 
@@ -89,18 +115,29 @@ export class WebApi {
      * @param name name of the requested data for the log
      * @param handler function that requests and processes the data
      */
-    private request(name: string, handler: (api: Nuki) => Promise<void>): void {
-        if (this.api) {
-            handler(this.api).catch((err: unknown) =>
-                this.adapter.log.warn(`getWebApi(): Error retrieving ${name}: ${errorMessage(err)}`),
-            );
+    private async request(name: string, handler: (api: NukiWebClient) => Promise<void>): Promise<void> {
+        if (!this.api) {
+            return;
+        }
+        try {
+            await handler(this.api);
+        } catch (err) {
+            // the requests are canceled on unload
+            if (this.api) {
+                this.adapter.log.warn(`getWebApi(): Error retrieving ${name}: ${errorMessage(err)}`);
+            }
         }
     }
 
-    private processSmartlock(smartlock: Record<string, any>): void {
+    /**
+     * Write the states of a device.
+     *
+     * @param smartlock device of the Web API
+     * @returns ID of the channel of the device
+     */
+    private processSmartlock(smartlock: Record<string, any>): string | undefined {
         const config = this.adapter.config;
-        const smartlockId: number = smartlock.smartlockId;
-        const nukiHexId = getNukiHex(smartlockId);
+        const nukiHexId = getNukiHex(smartlock.smartlockId);
         const payload: NukiPayload = { ...smartlock, nukiHexId, deviceType: smartlock.type };
 
         // remap states
@@ -126,14 +163,19 @@ export class WebApi {
 
         // update lock
         this.devices.update(payload);
-        const path = this.devices.get(nukiHexId)?.path;
-        if (!path) {
-            return;
-        }
+        return this.devices.get(nukiHexId)?.path;
+    }
 
+    /**
+     * Read the logs and users of a device.
+     *
+     * @param smartlockId ID of the device
+     * @param path ID of the channel of the device
+     */
+    private async readDetails(smartlockId: number, path: string): Promise<void> {
         // get logs
-        this.request('logs', async api => {
-            const log = await api.getSmartlockLogs(smartlockId, { limit: 1000 });
+        await this.request('logs', async api => {
+            const log = await api.getLogs(smartlockId, 1000);
             this.library.set(
                 { node: `${path}.logs`, description: 'Logs / History of Nuki', role: 'history' },
                 JSON.stringify(log.slice(0, 250)),
@@ -141,9 +183,9 @@ export class WebApi {
         });
 
         // get users
-        if (config.syncUsers) {
-            this.request('users', async api => {
-                const users = await api.getSmartlockAuth(smartlockId);
+        if (this.adapter.config.syncUsers) {
+            await this.request('users', async api => {
+                const users = await api.getUsers(smartlockId);
                 this.library.set({ ...this.library.getNode('users'), node: `${path}.users` });
                 for (const user of users) {
                     user.name = user.name || 'unknown';

@@ -520,6 +520,8 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 - (GermanBluefox) Wrong types of existing states are corrected (#209)
 - (GermanBluefox) The battery states are written with all received data, so their time can be checked (#99)
 - (GermanBluefox) `closed` is also updated via the Nuki Bridge API
+- (GermanBluefox) The requests to the Nuki Web API reuse their connections, so there are fewer DNS requests (#270)
+- (GermanBluefox) `closed` is `false`, if the state of the door is unknown
 - (ooooli) Every ring of the Opener is written to `ringState` and not only the first one
 
 Please see [release page](https://github.com/Zefau/ioBroker.nuki-extended/releases) for changelog and detailed information.

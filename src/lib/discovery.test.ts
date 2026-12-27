@@ -1,11 +1,10 @@
-import axios from 'axios';
 import assert from 'node:assert/strict';
 import { searchBridges } from './discovery';
 
 const log = { info: (): void => {}, warn: (): void => {} };
 
 describe('searchBridges', () => {
-    const originalGet = axios.get;
+    const originalFetch = globalThis.fetch;
     let authRequests: string[] = [];
 
     /**
@@ -16,17 +15,17 @@ describe('searchBridges', () => {
      */
     function mock(bridges: Record<string, any>[], token?: string): void {
         authRequests = [];
-        axios.get = ((url: string) => {
+        globalThis.fetch = ((url: string) => {
             if (url.includes('api.nuki.io')) {
-                return Promise.resolve({ data: { bridges } });
+                return Promise.resolve(Response.json({ bridges }));
             }
             authRequests.push(url);
-            return token ? Promise.resolve({ data: { token } }) : Promise.reject(new Error('403'));
-        }) as typeof axios.get;
+            return Promise.resolve(token ? Response.json({ token }) : new Response('', { status: 403 }));
+        }) as typeof fetch;
     }
 
     afterEach(() => {
-        axios.get = originalGet;
+        globalThis.fetch = originalFetch;
     });
 
     it('adds a new bridge with its token', async () => {
@@ -66,7 +65,7 @@ describe('searchBridges', () => {
     it('reports errors', async () => {
         mock([]);
         assert.deepEqual(await searchBridges([], log), { error: 'noBridges' });
-        axios.get = () => Promise.reject(new Error('offline'));
+        globalThis.fetch = () => Promise.reject(new Error('offline'));
         assert.deepEqual(await searchBridges([], log), { error: 'discoveryFailed' });
     });
 });
