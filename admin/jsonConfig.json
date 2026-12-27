@@ -1,0 +1,234 @@
+{
+    "i18n": true,
+    "type": "tabs",
+    "items": {
+        "_bridge": {
+            "type": "panel",
+            "label": "Nuki Bridge",
+            "items": {
+                "_bridgeDocs": {
+                    "type": "staticLink",
+                    "text": "Documentation of the Nuki Bridge API",
+                    "href": "https://developer.nuki.io/t/bridge-http-api/26",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_search": {
+                    "type": "sendTo",
+                    "newLine": true,
+                    "label": "Search for bridges",
+                    "command": "searchBridges",
+                    "icon": "search",
+                    "variant": "contained",
+                    "useNative": true,
+                    "showProcess": true,
+                    "timeout": 60000,
+                    "jsonData": "{\"bridges\": ${JSON.stringify(data.bridges || [])}}",
+                    "result": {
+                        "bridgesFound": "Bridges found. Please check and save the configuration.",
+                        "tokenMissing": "At least one bridge has no token. Press the button of the bridge and search again, or enter the token manually."
+                    },
+                    "error": {
+                        "noBridges": "No bridges found",
+                        "discoveryFailed": "The search failed. See the log for details."
+                    },
+                    "disabled": "!alive",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_searchInfo": {
+                    "type": "staticText",
+                    "text": "Press the button of the bridge within 30 seconds after starting the search to get the token. The instance must be running.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 8,
+                    "xl": 8
+                },
+                "bridges": {
+                    "type": "table",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "items": [
+                        {
+                            "type": "text",
+                            "attr": "bridge_id",
+                            "title": "Bridge ID",
+                            "width": "15%",
+                            "readOnly": true,
+                            "default": ""
+                        },
+                        {
+                            "type": "text",
+                            "attr": "bridge_name",
+                            "title": "Name",
+                            "width": "20%",
+                            "default": ""
+                        },
+                        {
+                            "type": "text",
+                            "attr": "bridge_ip",
+                            "title": "IP address",
+                            "width": "20%",
+                            "default": ""
+                        },
+                        {
+                            "type": "number",
+                            "attr": "bridge_port",
+                            "title": "Port",
+                            "width": "10%",
+                            "min": 1,
+                            "max": 65535,
+                            "default": 8080
+                        },
+                        {
+                            "type": "text",
+                            "attr": "bridge_token",
+                            "title": "API token",
+                            "width": "25%",
+                            "default": ""
+                        },
+                        {
+                            "type": "checkbox",
+                            "attr": "active",
+                            "title": "Active",
+                            "width": "10%",
+                            "default": true
+                        }
+                    ]
+                },
+                "hashedToken": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "label": "Use hashed tokens",
+                    "help": "The communication with the bridge is not encrypted. With this option only a hash of the token is sent.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "callbackPort": {
+                    "type": "number",
+                    "label": "Port for callbacks",
+                    "help": "Port on which ioBroker receives the events of the bridge (10000 to 65535). Only change it if the port is already in use.",
+                    "min": 10000,
+                    "max": 65535,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "callbackIp": {
+                    "type": "text",
+                    "label": "IP address for callbacks",
+                    "help": "Leave it empty to use the address of ioBroker. Only needed if the bridge reaches ioBroker under another address, e.g. with Docker.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                }
+            }
+        },
+        "_web": {
+            "type": "panel",
+            "label": "Nuki Web",
+            "items": {
+                "_webInfo": {
+                    "type": "staticText",
+                    "text": "The Web API is optional. It is needed for devices without a bridge, for logs and users, and to change the configuration of the devices.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_webToken": {
+                    "type": "staticLink",
+                    "newLine": true,
+                    "text": "Create an API token in Nuki Web",
+                    "href": "https://web.nuki.io/#/admin/web-api",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "api_token": {
+                    "type": "text",
+                    "newLine": true,
+                    "label": "API token",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 8,
+                    "xl": 8
+                },
+                "refreshWebApi": {
+                    "type": "number",
+                    "newLine": true,
+                    "label": "Refresh interval in seconds",
+                    "help": "0 turns the polling off. The minimum is 5 seconds.",
+                    "min": 0,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "additionalWebApiCall": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "label": "Refresh via Web API after every callback",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "additionalWebApiTimeout": {
+                    "type": "number",
+                    "label": "Refresh delay in seconds",
+                    "min": 1,
+                    "hidden": "!data.additionalWebApiCall",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "syncConfig": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "label": "Synchronize configuration",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "syncUsers": {
+                    "type": "checkbox",
+                    "label": "Synchronize users",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                }
+            }
+        }
+    }
+}

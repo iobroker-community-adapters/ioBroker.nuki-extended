@@ -46,7 +46,9 @@ This ioBroker adapter (formerly ioBroker.Nuki2) allows to control and monitor th
 
 ## Installation
 ### Nuki Bridge API
-How to get your hardware bridge token (does not work for software bridges):
+Start the instance, open its configuration and click `Search for bridges`. Press the button of the bridge within 30 seconds, then check and save the configuration.
+
+Alternatively, get the token of your hardware bridge manually (does not work for software bridges):
 
 1. Call ```http://<bridge_ip>:<bridge_port>/auth``` from any browser in your network. The bridge turns on its LED.
 2. Press the button of the bridge within 30 seconds.
@@ -508,6 +510,11 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 - (GermanBluefox) Fixed `info.connection` being false after every second restart (#536)
 - (GermanBluefox) Replaced the deprecated `localLink` with `localLinks`
 - (GermanBluefox) Added state 'unreachable' (role 'indicator.maintenance.unreach') for bridges as inverted counterpart of '_connected' (#580)
+- (GermanBluefox) Action buttons are now reset after every use and not only after the first one
+- (GermanBluefox) Fixed a crash, if the callback cannot be added to the bridge, and report an occupied callback port
+- (GermanBluefox) The configuration dialog was redesigned (JsonConfig). The existing settings are kept
+- (GermanBluefox) The instance is shown as not connected, if neither a bridge nor the Nuki Web API is configured
+- (GermanBluefox) An interval below 5 seconds for polling the Nuki Web API is set to 5 seconds
 
 Please see [release page](https://github.com/Zefau/ioBroker.nuki-extended/releases) for changelog and detailed information.
 

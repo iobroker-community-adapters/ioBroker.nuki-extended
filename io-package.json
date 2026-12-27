@@ -144,6 +144,7 @@
     "type": "hardware",
     "compact": true,
     "enabled": true,
+    "nogit": true,
     "dependencies": [
       {
         "web": ">=1.7.1"
@@ -173,11 +174,17 @@
       }
     },
     "adminUI": {
-      "config": "materialize"
+      "config": "json"
     }
   },
   "native": {
+    "bridges": [],
+    "hashedToken": false,
+    "callbackPort": 51989,
+    "callbackIp": "",
     "refreshBridgeApiType": "callback",
+    "api_token": "",
+    "refreshWebApi": 0,
     "syncConfig": true,
     "syncUsers": true,
     "additionalWebApiCall": true,
