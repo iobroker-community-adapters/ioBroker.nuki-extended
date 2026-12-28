@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "nuki-extended",
-    "version": "2.8.2",
+    "version": "3.0.0",
     "titleLang": {
       "en": "Nuki Smartlock & Opener",
       "de": "Nuki Smartlock & Opener",
@@ -29,6 +29,19 @@
       "uk": "Контролюйте та контролюйте свої Nuki Smartlock і Nuki Opener за допомогою ioBroker"
     },
     "news": {
+      "3.0.0": {
+        "en": "Requires node.js >= 22.19, js-controller >= 7.2.5 and admin >= 8.3.5\nNew configuration dialog, the existing settings are kept\nThe tokens are stored encrypted, existing ones are taken over automatically\nDevices without a bridge can be controlled via the Nuki Web API\nEvery ring of the Opener is reported\nFixed Lock 'n' Go, the connection indicator and the action buttons",
+        "de": "Benötigt node.js >= 22.19, js-controller >= 7.2.5 und admin >= 8.3.5\nNeuer Konfigurationsdialog, die bestehenden Einstellungen bleiben erhalten\nDie Tokens werden verschlüsselt gespeichert, bestehende werden automatisch übernommen\nGeräte ohne Bridge können über die Nuki Web API gesteuert werden\nJedes Klingeln am Opener wird gemeldet\nLock 'n' Go, die Verbindungsanzeige und die Aktionsschaltflächen wurden korrigiert",
+        "ru": "Требуется node.js >= 22.19, js-controller >= 7.2.5 и admin >= 8.3.5\nНовый диалог настроек, существующие настройки сохраняются\nТокены хранятся в зашифрованном виде, существующие переносятся автоматически\nУстройствами без моста можно управлять через Nuki Web API\nСообщается о каждом звонке на Opener\nИсправлены Lock 'n' Go, индикатор соединения и кнопки действий",
+        "pt": "Requer node.js >= 22.19, js-controller >= 7.2.5 e admin >= 8.3.5\nNova janela de configuração, as definições existentes são mantidas\nOs tokens são guardados de forma encriptada, os existentes são convertidos automaticamente\nOs dispositivos sem bridge podem ser controlados através da Nuki Web API\nCada toque de campainha no Opener é comunicado\nCorrigidos o Lock 'n' Go, o indicador de ligação e os botões de ação",
+        "nl": "Vereist node.js >= 22.19, js-controller >= 7.2.5 en admin >= 8.3.5\nNieuw configuratievenster, de bestaande instellingen blijven behouden\nDe tokens worden versleuteld opgeslagen, bestaande worden automatisch overgenomen\nApparaten zonder bridge kunnen via de Nuki Web API worden bediend\nElke keer dat er bij de Opener wordt aangebeld, wordt dit gemeld\nLock 'n' Go, de verbindingsindicator en de actieknoppen zijn gecorrigeerd",
+        "fr": "Nécessite node.js >= 22.19, js-controller >= 7.2.5 et admin >= 8.3.5\nNouvelle fenêtre de configuration, les réglages existants sont conservés\nLes jetons sont enregistrés sous forme chiffrée, les jetons existants sont repris automatiquement\nLes appareils sans bridge peuvent être commandés via la Nuki Web API\nChaque coup de sonnette sur l'Opener est signalé\nCorrection de Lock 'n' Go, de l'indicateur de connexion et des boutons d'action",
+        "it": "Richiede node.js >= 22.19, js-controller >= 7.2.5 e admin >= 8.3.5\nNuova finestra di configurazione, le impostazioni esistenti vengono mantenute\nI token vengono salvati in forma cifrata, quelli esistenti vengono convertiti automaticamente\nI dispositivi senza bridge possono essere controllati tramite la Nuki Web API\nOgni suono del campanello sull'Opener viene segnalato\nCorretti Lock 'n' Go, l'indicatore di connessione e i pulsanti delle azioni",
+        "es": "Requiere node.js >= 22.19, js-controller >= 7.2.5 y admin >= 8.3.5\nNuevo diálogo de configuración, se conservan los ajustes existentes\nLos tokens se guardan cifrados, los existentes se convierten automáticamente\nLos dispositivos sin bridge se pueden controlar a través de la Nuki Web API\nSe notifica cada timbrazo en el Opener\nCorregidos Lock 'n' Go, el indicador de conexión y los botones de acción",
+        "pl": "Wymaga node.js >= 22.19, js-controller >= 7.2.5 i admin >= 8.3.5\nNowe okno konfiguracji, istniejące ustawienia zostają zachowane\nTokeny są zapisywane w postaci zaszyfrowanej, istniejące są przejmowane automatycznie\nUrządzeniami bez mostka można sterować przez Nuki Web API\nZgłaszany jest każdy dzwonek na Openerze\nPoprawiono Lock 'n' Go, wskaźnik połączenia i przyciski akcji",
+        "uk": "Потрібні node.js >= 22.19, js-controller >= 7.2.5 та admin >= 8.3.5\nНовий діалог налаштувань, наявні налаштування зберігаються\nТокени зберігаються в зашифрованому вигляді, наявні переносяться автоматично\nПристроями без моста можна керувати через Nuki Web API\nПовідомляється про кожен дзвінок на Opener\nВиправлено Lock 'n' Go, індикатор з'єднання та кнопки дій",
+        "zh-cn": "需要 node.js >= 22.19、js-controller >= 7.2.5 和 admin >= 8.3.5\n全新的配置对话框，现有设置将保留\n令牌以加密方式存储，现有令牌会自动转换\n没有网桥的设备可以通过 Nuki Web API 控制\nOpener 的每次门铃都会上报\n修复了 Lock 'n' Go、连接指示和操作按钮"
+      },
       "2.8.2": {
         "en": "Missing translations have been added.\nDependencies have been updated",
         "de": "Fehlende Übersetzungen wurden hinzugefügt.\nAbhängigkeiten wurden aktualisiert",
@@ -106,19 +119,6 @@
         "pl": "Fix niektóre przypadki katastrofy odnotowane przez Sentry'a",
         "zh-cn": "九例Sentry报告的一些事故",
         "uk": "Виправте деякі випадки збоїв, про які повідомляє Sentry"
-      },
-      "2.6.3": {
-        "en": "Fix Web Api SetAction Call",
-        "de": "Web Api SetAction Call beheben",
-        "ru": "Fix Web Api SetAction Звонок",
-        "pt": "Fix Web Api SetAction Call",
-        "nl": "Quality over Quantity (QoQ) Releases Vertaling:",
-        "fr": "Correction Web Api SetAction Call",
-        "it": "Fissare Web Api SetAction Call",
-        "es": "Corregir Web Api SetAction Call",
-        "pl": "Strona internetowa Api SetA (ang.)",
-        "zh-cn": "Fix网站Api SetAction呼吁",
-        "uk": "Виправити виклик SetAction Web Api"
       }
     },
     "authors": [

@@ -501,8 +501,13 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 
 
 ## Changelog
+Please see [release page](https://github.com/iobroker-community-adapters/ioBroker.nuki-extended/releases) for changelog and detailed information.
 
-### **WORK IN PROGRESS**
+<!--
+    Placeholder for the next version (at the beginning of the line):
+    ### **WORK IN PROGRESS**
+-->
+### 3.0.0 (2026-12-28)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (copilot) Adapter requires node.js >= 22.19.0 now
@@ -525,12 +530,6 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 - (GermanBluefox) The tokens are stored encrypted now. Existing tokens are taken over automatically (#558)
 - (ooooli) Every ring of the Opener is written to `ringState` and not only the first one
 
-Please see [release page](https://github.com/Zefau/ioBroker.nuki-extended/releases) for changelog and detailed information.
-
-<!--
-    Placeholder for the next version (at the beginning of the line):
-    ### **WORK IN PROGRESS**
--->
 ### 2.8.2 (2026-05-14)
 - (mcm1957) Missing translations have been added.
 - (mcm1957) Dependencies have been updated
@@ -550,9 +549,6 @@ Please see [release page](https://github.com/Zefau/ioBroker.nuki-extended/releas
 ### 2.7.0 (2024-04-21)
 * (mcm1957) Adapter requires node.js 18 and js-controller >= 5 now
 * (mcm1957) Dependencies have been updated
-
-### 2.6.5 (2022-06-17)
-* (Apollon77) Fix some crash cases reported by Sentry
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
