@@ -1,5 +1,7 @@
 import * as utils from '@iobroker/adapter-core';
+import { join } from 'node:path';
 import { BridgeApi } from './lib/bridge-api';
+import { NukiDeviceManagement } from './lib/device-management';
 import { discoverBridges, requestBridgeToken, searchBridges } from './lib/discovery';
 import { Library } from './lib/library';
 import { LOCK } from './lib/lock';
@@ -36,6 +38,14 @@ class NukiExtended extends utils.Adapter {
         this.library = new Library(this, { nodes: NODES });
         this.devices = new NukiDevices(this, this.library);
         this.webApi = new WebApi(this, this.library, this.devices);
+        // it processes its messages by itself
+        new NukiDeviceManagement(
+            this,
+            this.library,
+            this.devices,
+            await utils.I18n.init(join(__dirname, '..'), this),
+            (device, action) => this.executeAction(device, action, false),
+        );
 
         const port = Number(this.config.callbackPort) || DEFAULT_CALLBACK_PORT;
         if (port < 10000 || port > 65535) {
@@ -139,6 +149,18 @@ class NukiExtended extends utils.Adapter {
             return;
         }
 
+        void this.executeAction(device, action);
+    }
+
+    /**
+     * Execute an action of a device.
+     *
+     * @param device device to control
+     * @param action ID of the action
+     * @param retryLater if the action may be repeated after a delay
+     * @returns true if the action was successful
+     */
+    private async executeAction(device: NukiDevice, action: number, retryLater = true): Promise<boolean> {
         let actions: Record<number, string>;
         if (device.type === 'Opener') {
             actions = OPENER.ACTIONS;
@@ -146,11 +168,16 @@ class NukiExtended extends utils.Adapter {
             actions = LOCK.ACTIONS;
         } else {
             this.log.warn('Error triggering action via Nuki Bridge API: Wrong Nuki type given!');
-            return;
+            return false;
         }
 
         // a device can be unknown to the configured bridges
-        void this.triggerAction(device, { id: action, name: actions[action] }, device.instance ? 'bridge' : 'web');
+        return this.triggerAction(
+            device,
+            { id: action, name: actions[action] },
+            device.instance ? 'bridge' : 'web',
+            retryLater,
+        );
     }
 
     /**
@@ -191,14 +218,17 @@ class NukiExtended extends utils.Adapter {
      * @param device device to control
      * @param action action to trigger
      * @param api API to use
+     * @param retryLater if the action may be repeated after a delay
      * @param retry number of the failed attempts
+     * @returns true if the action was successful
      */
     private async triggerAction(
         device: NukiDevice,
         action: NukiAction,
         api: 'bridge' | 'web',
+        retryLater: boolean,
         retry = 0,
-    ): Promise<void> {
+    ): Promise<boolean> {
         const apiName = this.library.ucFirst(api);
         const target = `-${action.name}- on Nuki ${device.type} ${device.name} (via ${apiName} API).`;
         this.log.info(`Trigger action ${target}`);
@@ -206,7 +236,11 @@ class NukiExtended extends utils.Adapter {
         try {
             if (api === 'bridge' && device.instance) {
                 this.log.debug('Action applied on Bridge API.');
-                await device.instance.lockAction(action.id);
+                if ((await device.instance.lockAction(action.id)) === false) {
+                    // the bridge has answered, so do not repeat it: the action may have been executed partly
+                    this.log.warn(`The bridge could not execute action ${target}`);
+                    return false;
+                }
             } else if (api === 'web' && this.webApi.api) {
                 this.log.debug('Action applied on Web API.');
                 await this.webApi.api.setAction(device.smartlockId, action.id);
@@ -217,9 +251,10 @@ class NukiExtended extends utils.Adapter {
             } else {
                 this.log.warn('Neither Bridge API or Web API initialized!');
                 this.log.debug(`api: ${api}, device: ${device.path}, known by a bridge: ${!!device.instance}`);
-                return;
+                return false;
             }
             this.log.info(`Successfully triggered action ${target}`);
+            return true;
         } catch (err) {
             this.log.warn(`Error triggering action ${target} See debug log for details.`);
             this.log.debug(errorMessage(err));
@@ -227,22 +262,26 @@ class NukiExtended extends utils.Adapter {
             retry++;
             // after a timeout the action may have been executed, so do not repeat it
             if (retry >= MAX_RETRY_ACTIONS || (err instanceof Error && err.name === 'TimeoutError')) {
-                return;
+                return false;
             }
             if (api === 'bridge') {
                 // without the Web API the action is not repeated: the door must not open unexpectedly later
                 if (this.webApi.api) {
                     this.log.info(`Try again (${retry}x) with Nuki Web API..`);
-                    await this.triggerAction(device, action, 'web', retry);
+                    return this.triggerAction(device, action, 'web', retryLater, retry);
                 }
-            } else if (device.instance) {
+            } else if (device.instance && retryLater) {
                 this.log.info(`Try again (${retry}x) in 10s with Nuki Bridge API..`);
-                this.setTimeout(() => void this.triggerAction(device, action, 'bridge', retry), RETRY_DELAY);
+                this.setTimeout(() => void this.triggerAction(device, action, 'bridge', true, retry), RETRY_DELAY);
             }
+            return false;
         }
     }
 
     private async onMessage(msg: ioBroker.Message): Promise<void> {
+        if (msg.command?.startsWith('dm:')) {
+            return; // processed by the device manager
+        }
         // do not log the message itself, as it may contain tokens
         this.log.debug(`Message: ${msg.command} from ${msg.from}`);
         const message = msg.message as Record<string, any> | null;

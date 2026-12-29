@@ -27,5 +27,6 @@
     "Refresh via Web API after every callback": "Nach jedem Callback über die Web API aktualisieren",
     "Refresh delay in seconds": "Verzögerung der Aktualisierung in Sekunden",
     "Synchronize configuration": "Konfiguration synchronisieren",
-    "Synchronize users": "Benutzer synchronisieren"
+    "Synchronize users": "Benutzer synchronisieren",
+    "Devices": "Geräte"
 }

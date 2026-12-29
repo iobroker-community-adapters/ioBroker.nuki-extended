@@ -27,5 +27,6 @@
     "Refresh via Web API after every callback": "每次回调后通过 Web API 刷新",
     "Refresh delay in seconds": "刷新延迟（秒）",
     "Synchronize configuration": "同步配置",
-    "Synchronize users": "同步用户"
+    "Synchronize users": "同步用户",
+    "Devices": "设备"
 }

@@ -161,7 +161,10 @@
     "localLinks": {
       "_default": "%web_protocol%://%ip%:%web_port%/nuki-extended/index.html"
     },
-    "messagebox": true,
+    "supportedMessages": {
+      "custom": true,
+      "deviceManager": true
+    },
     "connectionType": "local",
     "dataSource": "push",
     "tier": 2,
