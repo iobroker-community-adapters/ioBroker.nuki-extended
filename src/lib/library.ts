@@ -330,7 +330,7 @@ export class Library {
         if (key.includes('.state')) {
             node.common = { states: isOpener ? OPENER.STATES : LOCK.STATES };
         }
-        if (key.includes('.lastAction')) {
+        if (key.includes('.lastAction') || key === 'lastOpening.action') {
             node.common = { states: isOpener ? OPENER.ACTIONS : LOCK.ACTIONS };
         }
 

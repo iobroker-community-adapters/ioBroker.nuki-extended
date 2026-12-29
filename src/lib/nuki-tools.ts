@@ -53,6 +53,8 @@ export function getNukiHex(nukiId: number): string {
 /** Known Nuki devices and their states */
 export class NukiDevices {
     private readonly devices: Record<string, NukiDevice | undefined> = {};
+    /** Called for every new device. Its states may not be created yet */
+    onAdded: (() => void) | undefined;
 
     /**
      * @param adapter instance of the adapter
@@ -70,6 +72,11 @@ export class NukiDevices {
      */
     get(nukiHexId: string): NukiDevice | undefined {
         return this.devices[nukiHexId];
+    }
+
+    /** Get all known devices */
+    getAll(): NukiDevice[] {
+        return Object.values(this.devices).filter(device => device !== undefined);
     }
 
     /**
@@ -180,6 +187,7 @@ export class NukiDevices {
             return;
         }
 
+        const isNew = !this.devices[payload.nukiHexId];
         const device = this.devices[payload.nukiHexId] || this.add(payload, payload.nukiId, payload.nukiHexId);
         if (!device) {
             return;
@@ -237,5 +245,8 @@ export class NukiDevices {
         this.adapter.log.debug(`Updating device ${device.path} with payload: ${JSON.stringify(payload)}`);
         this.library.set({ node: device.path, description: device.name, role: 'channel' });
         this.library.readData('', payload, device.path);
+        if (isNew) {
+            this.onAdded?.();
+        }
     }
 }

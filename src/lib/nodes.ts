@@ -304,6 +304,35 @@ export const NODES: Record<string, NodeDefinition> = {
         common: { states: { 0: 'false', 1: 'false', 2: 'true', 3: 'false', 4: 'false', 5: 'false' } },
     },
 
+    // LAST OPENING (from the activity log)
+    lastOpening: { description: 'Last opening of the door', role: 'channel' },
+    'lastOpening.name': {
+        description: 'User or device that has opened the door (empty if unknown)',
+        type: 'string',
+        role: 'text',
+    },
+    'lastOpening.action': { description: 'Action that has opened the door', type: 'number', role: 'value' },
+    'lastOpening.trigger': {
+        description: 'Trigger of the opening',
+        type: 'number',
+        role: 'value',
+        common: {
+            states: {
+                0: 'SYSTEM',
+                1: 'MANUAL',
+                2: 'BUTTON',
+                3: 'AUTOMATIC',
+                4: 'WEB',
+                5: 'APP',
+                6: 'AUTO LOCK',
+                7: 'ACCESSORY',
+                254: 'NUKI MODE',
+                255: 'KEYPAD',
+            },
+        },
+    },
+    'lastOpening.date': { description: 'Time of the opening', type: 'number', role: 'date' },
+
     // SMARTLOCK - USERS
     users: { description: 'Authorized Users', role: 'channel' },
     'users.enabled': { description: 'True if the user is enabled', role: 'indicator', type: 'boolean' },
