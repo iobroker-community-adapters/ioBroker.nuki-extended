@@ -347,7 +347,12 @@ export class Library {
                 }
 
                 // read nested data
+                const isList = node.role === 'channel' && Array.isArray(data);
                 for (const nestedKey in data) {
+                    // the elements of a list need a channel, too
+                    if (isList && data[nestedKey] && typeof data[nestedKey] === 'object') {
+                        this.set({ node: `${prefix}.${key}.${nestedKey}`, role: 'channel', description: nestedKey });
+                    }
                     this.readData((key ? `${key}.` : '') + nestedKey, data[nestedKey], prefix);
                 }
             }

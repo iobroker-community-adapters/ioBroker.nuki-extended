@@ -1,6 +1,7 @@
 import type { AdapterInstance } from '@iobroker/adapter-core';
 import assert from 'node:assert/strict';
 import { Library } from './library';
+import { NODES } from './nodes';
 
 describe('Library', () => {
     let written: [string, unknown][];
@@ -8,17 +9,22 @@ describe('Library', () => {
     let library: Library;
     let objects: Record<string, unknown>;
     let types: [string, unknown][];
+    let created: [string, string][];
 
     beforeEach(() => {
         written = [];
         database = {};
         objects = {};
         types = [];
+        created = [];
         const adapter = {
             namespace: 'nuki-extended.0',
             log: { debug: () => {}, warn: () => {}, error: () => {} },
             subscribeStates: () => {},
-            setObjectNotExists: (_id: string, _obj: unknown, callback: () => void) => callback(),
+            setObjectNotExists: (id: string, obj: { type: string }, callback: () => void) => {
+                created.push([id, obj.type]);
+                callback();
+            },
             setObjectNotExistsAsync: () => Promise.resolve(),
             getStatesAsync: () => Promise.resolve(database),
             getAdapterObjectsAsync: () => Promise.resolve(objects),
@@ -33,7 +39,7 @@ describe('Library', () => {
                 return Promise.resolve(id);
             },
         };
-        library = new Library(adapter as unknown as AdapterInstance);
+        library = new Library(adapter as unknown as AdapterInstance, { nodes: NODES });
     });
 
     // #536: the instance was yellow after every second restart
@@ -74,6 +80,49 @@ describe('Library', () => {
             ['smartlocks.door.state.mode', 2],
             ['smartlocks.door.state.batteryCritical', false],
         ]);
+    });
+
+    const bridgeInfo = {
+        versions: { firmwareVersion: '1' },
+        scanResults: [{ name: 'a' }, { name: 'b' }],
+        actions: { reboot: false },
+    };
+
+    it('creates the channels of the bridge before their states', () => {
+        library.readData('', bridgeInfo, 'bridges.home');
+        assert.deepEqual(created, [
+            ['bridges.home.versFirmware', 'state'],
+            ['bridges.home.scanResults', 'channel'],
+            ['bridges.home.scanResults.0', 'channel'],
+            ['bridges.home.scanResults.0.name', 'state'],
+            ['bridges.home.scanResults.1', 'channel'],
+            ['bridges.home.scanResults.1.name', 'state'],
+            ['bridges.home.actions', 'channel'],
+            ['bridges.home.actions.reboot', 'state'],
+        ]);
+        assert.deepEqual(written, [
+            ['bridges.home.versFirmware', '1'],
+            ['bridges.home.scanResults.0.name', 'a'],
+            ['bridges.home.scanResults.1.name', 'b'],
+            ['bridges.home.actions.reboot', false],
+        ]);
+    });
+
+    it('creates only the missing channels of the bridge, if the states exist already', async () => {
+        database['nuki-extended.0.bridges.home.versFirmware'] = { val: '1' };
+        database['nuki-extended.0.bridges.home.scanResults.0.name'] = { val: 'a' };
+        database['nuki-extended.0.bridges.home.scanResults.1.name'] = { val: 'b' };
+        database['nuki-extended.0.bridges.home.actions.reboot'] = { val: false };
+        await library.initialize();
+        library.readData('', bridgeInfo, 'bridges.home');
+        assert.deepEqual(created, [
+            ['bridges.home.scanResults', 'channel'],
+            ['bridges.home.scanResults.0', 'channel'],
+            ['bridges.home.scanResults.1', 'channel'],
+            ['bridges.home.actions', 'channel'],
+        ]);
+        // no state is written again
+        assert.deepEqual(written, [['info.connection', false]]);
     });
 
     it('writes only changed values, except with force', () => {
