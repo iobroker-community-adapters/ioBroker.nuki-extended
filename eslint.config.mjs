@@ -15,6 +15,7 @@ export default [
             'build',
             'dist',
             'admin/build',
+            'admin/webcomponents',
             'www/**/*.js',
             '**/adapter-config.d.ts',
         ],

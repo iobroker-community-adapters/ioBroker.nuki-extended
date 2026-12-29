@@ -293,6 +293,20 @@ class NukiExtended extends utils.Adapter {
                 this.library.respond(msg, await searchBridges(message?.bridges, this.log));
                 break;
 
+            // used by the settings of the web component
+            case 'getDevices':
+                this.library.respond(
+                    msg,
+                    this.devices
+                        .getAll()
+                        .map(({ path, name, type }) => ({
+                            value: `${this.namespace}.${path}`,
+                            label: `${name} (${type})`,
+                        }))
+                        .sort((a, b) => a.label.localeCompare(b.label)),
+                );
+                break;
+
             case 'discover':
                 this.log.info('Discovering bridges..');
                 try {

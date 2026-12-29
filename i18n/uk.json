@@ -31,5 +31,21 @@
     "Door closed": "Двері зачинено",
     "Door open": "Двері відчинено",
     "Calibrating": "Калібрується",
-    "Unknown": "Невідомо"
+    "Unknown": "Невідомо",
+    "Continuous mode": "Безперервний режим",
+    "Ring to Open": "Ring to Open",
+    "Cancel": "Скасувати",
+    "Last opening": "Останнє відкриття",
+    "Battery low": "Низький заряд батареї",
+    "Offline": "Не в мережі",
+    "The device has not reported a change": "Пристрій не повідомив про зміну",
+    "Select a device in the settings": "Виберіть пристрій у налаштуваннях",
+    "Front door": "Вхідні двері",
+    "Nuki lock": "Замок Nuki",
+    "Shows and controls a Smart Lock or an Opener. Opening the door must be confirmed": "Показує Smart Lock або Opener і керує ним. Відкриття дверей потрібно підтверджувати",
+    "Instance": "Екземпляр",
+    "Device": "Пристрій",
+    "Name": "Ім'я",
+    "Only show, do not control": "Лише показувати, не керувати",
+    "Show last opening": "Показувати останнє відкриття"
 }

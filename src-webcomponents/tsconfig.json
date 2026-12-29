@@ -1,0 +1,14 @@
+// The web component runs in the browser
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"rootDir": "..",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"target": "ES2022",
+		"lib": ["ES2023", "DOM", "DOM.Iterable"],
+		"types": ["@iobroker/types", "node", "mocha"]
+	},
+	"include": ["**/*.ts"],
+	"exclude": []
+}

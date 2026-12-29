@@ -162,7 +162,10 @@ describe('Device manager', () => {
         assert.equal(files.length, 11);
         for (const file of files) {
             const texts = JSON.parse(readFileSync(join(I18N, file), 'utf8')) as Record<string, string>;
-            assert.deepEqual(Object.keys(texts).sort(), [...usedTexts].sort(), file);
+            // the files also contain the texts of the web component
+            for (const key of usedTexts) {
+                assert.ok(texts[key], `${file}: ${key}`);
+            }
             for (const [key, text] of Object.entries(texts)) {
                 assert.ok(text, `${file}: ${key}`);
                 assert.equal(text.includes('%s'), key.includes('%s'), `${file}: ${key}`);
