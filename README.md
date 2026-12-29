@@ -73,6 +73,15 @@ Do the following, to use the Nuki Web API:
 All devices are shown with their state, door sensor and battery in the tab `Devices` of the instance settings and in the menu item `Config manager` of admin.
 They can also be locked, unlocked and opened there. Every action that opens the door, or may open it at the next ring, must be confirmed.
 
+## Web component
+The card `Nuki lock` (`<iob-nuki-lock>`) shows and controls a Smart Lock or an Opener in every host of [ioBroker web components](https://github.com/ioBroker/web-components), e.g. vis-2 (palette `Nuki Smartlock & Opener`).
+Select the instance and the device in the settings of the card, nothing else is required.
+
+- The ring around the lock is closed as long as the door is locked. It turns while the lock is moving, and a `?` or `!` is shown if it is not sure whether the door is locked.
+- Every action that opens the door, or may open it at the next ring, must be confirmed.
+- A small card shows only the state. A click on it opens the big card.
+- With the option `Only show, do not control` the card has no buttons. This is no access protection: use the rights of the ioBroker users for the states `_ACTION` for that.
+
 ## Channels & States
 If you successfully setup ioBroker.nuki-extended, the following channels and states are created:
 
@@ -524,6 +533,9 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (GermanBluefox) Added the web component `<iob-nuki-lock>` for vis-2 and other hosts: a card that shows and controls a Smart Lock or an Opener
+
 ### 3.1.0 (2026-12-29)
 - (GermanBluefox) The devices can be viewed and controlled in the config manager of admin and in the settings of the instance. Opening the door must be confirmed
 - (GermanBluefox) An action that was rejected by the bridge is no longer reported as successful

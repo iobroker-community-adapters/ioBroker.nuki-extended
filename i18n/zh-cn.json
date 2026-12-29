@@ -31,5 +31,21 @@
     "Door closed": "门已关闭",
     "Door open": "门已打开",
     "Calibrating": "正在校准",
-    "Unknown": "未知"
+    "Unknown": "未知",
+    "Continuous mode": "持续模式",
+    "Ring to Open": "Ring to Open",
+    "Cancel": "取消",
+    "Last opening": "上次开门",
+    "Battery low": "电量低",
+    "Offline": "离线",
+    "The device has not reported a change": "设备未报告任何变化",
+    "Select a device in the settings": "请在设置中选择设备",
+    "Front door": "大门",
+    "Nuki lock": "Nuki 门锁",
+    "Shows and controls a Smart Lock or an Opener. Opening the door must be confirmed": "显示并控制 Smart Lock 或 Opener。开门必须确认",
+    "Instance": "实例",
+    "Device": "设备",
+    "Name": "名称",
+    "Only show, do not control": "仅显示，不控制",
+    "Show last opening": "显示上次开门"
 }

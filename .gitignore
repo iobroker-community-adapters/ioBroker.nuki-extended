@@ -11,3 +11,6 @@ admin/i18n/*/flat.txt
 
 #ignore .commitinfo created by ioBroker release script
 .commitinfo
+
+# built from src-webcomponents/
+admin/webcomponents/

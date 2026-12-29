@@ -31,5 +31,21 @@
     "Door closed": "Deur gesloten",
     "Door open": "Deur open",
     "Calibrating": "Wordt gekalibreerd",
-    "Unknown": "Onbekend"
+    "Unknown": "Onbekend",
+    "Continuous mode": "Continumodus",
+    "Ring to Open": "Ring to Open",
+    "Cancel": "Annuleren",
+    "Last opening": "Laatste opening",
+    "Battery low": "Batterij bijna leeg",
+    "Offline": "Offline",
+    "The device has not reported a change": "Het apparaat heeft geen wijziging gemeld",
+    "Select a device in the settings": "Selecteer een apparaat in de instellingen",
+    "Front door": "Voordeur",
+    "Nuki lock": "Nuki-slot",
+    "Shows and controls a Smart Lock or an Opener. Opening the door must be confirmed": "Toont en bedient een Smart Lock of een Opener. Het openen van de deur moet worden bevestigd",
+    "Instance": "Instantie",
+    "Device": "Apparaat",
+    "Name": "Naam",
+    "Only show, do not control": "Alleen tonen, niet bedienen",
+    "Show last opening": "Laatste opening tonen"
 }

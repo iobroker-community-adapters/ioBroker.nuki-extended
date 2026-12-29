@@ -165,6 +165,30 @@
       "custom": true,
       "deviceManager": true
     },
+    "webComponents": [
+      {
+        "manifest": "webcomponents/nuki-lock.json",
+        "tag": "iob-nuki-lock",
+        "name": {
+          "de": "Nuki-Schloss",
+          "en": "Nuki lock",
+          "es": "Cerradura Nuki",
+          "fr": "Serrure Nuki",
+          "it": "Serratura Nuki",
+          "nl": "Nuki-slot",
+          "pl": "Zamek Nuki",
+          "pt": "Fechadura Nuki",
+          "ru": "Замок Nuki",
+          "uk": "Замок Nuki",
+          "zh-cn": "Nuki 门锁"
+        },
+        "icon": "nuki-lock.svg",
+        "size": {
+          "width": 320,
+          "height": 340
+        }
+      }
+    ],
     "connectionType": "local",
     "dataSource": "push",
     "tier": 2,

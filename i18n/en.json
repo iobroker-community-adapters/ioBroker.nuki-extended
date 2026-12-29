@@ -31,5 +31,21 @@
     "Door closed": "Door closed",
     "Door open": "Door open",
     "Calibrating": "Calibrating",
-    "Unknown": "Unknown"
+    "Unknown": "Unknown",
+    "Continuous mode": "Continuous mode",
+    "Ring to Open": "Ring to Open",
+    "Cancel": "Cancel",
+    "Last opening": "Last opening",
+    "Battery low": "Battery low",
+    "Offline": "Offline",
+    "The device has not reported a change": "The device has not reported a change",
+    "Select a device in the settings": "Select a device in the settings",
+    "Front door": "Front door",
+    "Nuki lock": "Nuki lock",
+    "Shows and controls a Smart Lock or an Opener. Opening the door must be confirmed": "Shows and controls a Smart Lock or an Opener. Opening the door must be confirmed",
+    "Instance": "Instance",
+    "Device": "Device",
+    "Name": "Name",
+    "Only show, do not control": "Only show, do not control",
+    "Show last opening": "Show last opening"
 }

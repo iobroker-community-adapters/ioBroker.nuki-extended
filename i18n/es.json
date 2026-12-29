@@ -31,5 +31,21 @@
     "Door closed": "Puerta cerrada",
     "Door open": "Puerta abierta",
     "Calibrating": "Calibrando",
-    "Unknown": "Desconocido"
+    "Unknown": "Desconocido",
+    "Continuous mode": "Modo continuo",
+    "Ring to Open": "Ring to Open",
+    "Cancel": "Cancelar",
+    "Last opening": "Última apertura",
+    "Battery low": "Batería baja",
+    "Offline": "Sin conexión",
+    "The device has not reported a change": "El dispositivo no ha comunicado ningún cambio",
+    "Select a device in the settings": "Seleccione un dispositivo en los ajustes",
+    "Front door": "Puerta principal",
+    "Nuki lock": "Cerradura Nuki",
+    "Shows and controls a Smart Lock or an Opener. Opening the door must be confirmed": "Muestra y controla una Smart Lock o un Opener. La apertura de la puerta debe confirmarse",
+    "Instance": "Instancia",
+    "Device": "Dispositivo",
+    "Name": "Nombre",
+    "Only show, do not control": "Solo mostrar, no controlar",
+    "Show last opening": "Mostrar última apertura"
 }
