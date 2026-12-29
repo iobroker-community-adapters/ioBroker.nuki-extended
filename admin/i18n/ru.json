@@ -27,5 +27,6 @@
     "Refresh via Web API after every callback": "Обновлять через Web API после каждого обратного вызова",
     "Refresh delay in seconds": "Задержка обновления в секундах",
     "Synchronize configuration": "Синхронизировать конфигурацию",
-    "Synchronize users": "Синхронизировать пользователей"
+    "Synchronize users": "Синхронизировать пользователей",
+    "Devices": "Устройства"
 }

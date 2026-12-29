@@ -69,6 +69,10 @@ Do the following, to use the Nuki Web API:
 3. Make sure your nuki devices are published on the Nuki Web API (use the Smartphone App via Settings `Activate Nuki Web`)
 
 
+## Device manager
+All devices are shown with their state, door sensor and battery in the tab `Devices` of the instance settings and in the menu item `Config manager` of admin.
+They can also be locked, unlocked and opened there. Every action that opens the door, or may open it at the next ring, must be confirmed.
+
 ## Channels & States
 If you successfully setup ioBroker.nuki-extended, the following channels and states are created:
 
@@ -521,6 +525,8 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- (GermanBluefox) The devices can be viewed and controlled in the config manager of admin and in the settings of the instance. Opening the door must be confirmed
+- (GermanBluefox) An action that was rejected by the bridge is no longer reported as successful
 - (GermanBluefox) Added the channel `lastOpening`, which shows who opened the door, when and how (#415)
 
 ### 3.0.0 (2026-12-28)
