@@ -533,7 +533,7 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.2.0 (2026-12-29)
 - (GermanBluefox) Added the web component `<iob-nuki-lock>` for vis-2 and other hosts: a card that shows and controls a Smart Lock or an Opener
 
 ### 3.1.0 (2026-12-29)
@@ -571,14 +571,6 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
 ### 2.8.1 (2026-05-13)
 - (copilot) Migrated linting setup to ESLint 9 with the shared `@iobroker/eslint-config`.
 - (copilot) Resolved ESLint error findings in adapter core files and aligned linting ignores for legacy frontend scripts.
-
-### 2.8.0 (2026-05-13)
-- (copilot) Adapter requires node.js >= 22 now
-- (copilot) Adapter requires admin >= 7.7.22 now
-- (copilot) Adapter requires js-controller >= 6.0.11 now
-- (VierlingMt) Adding Nuki Smartlock 4.X and Pro Support, "toLowerCase" error fixed
-- (sbormann) Added deviceType 5 and fixed empty type variable
-- (mcm1957) Dependencies have been updated
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
