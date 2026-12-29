@@ -1,4 +1,5 @@
 import type { AdapterInstance } from '@iobroker/adapter-core';
+import { getLastOpening } from './last-opening';
 import { Library } from './library';
 import { getNukiHex, type NukiDevices } from './nuki-tools';
 import { NukiWebClient } from './nuki-web-client';
@@ -180,6 +181,13 @@ export class WebApi {
                 { node: `${path}.logs`, description: 'Logs / History of Nuki', role: 'history' },
                 JSON.stringify(log.slice(0, 250)),
             );
+
+            // compare with the stored time, so a restart does not report an old opening again
+            const opening = getLastOpening(log, this.devices.get(getNukiHex(smartlockId))?.type === 'Opener');
+            if (opening && opening.date > Number(this.library.getDeviceState(`${path}.lastOpening.date`))) {
+                // the date is written last, so scripts can react on it and read the other states
+                this.library.readData('lastOpening', opening, path);
+            }
         });
 
         // get users

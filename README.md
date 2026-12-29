@@ -183,6 +183,19 @@ A lock will be created as device with the name pattern ```door__<name of door>``
 | state | refreshed | Timestamp of last update |
 | state | trigger | The state trigger<br>`{"0": 'SYSTEM', "1": 'MANUAL', "2": 'BUTTON', "3": 'AUTOMATIC', "4": 'WEB', "5": 'APP'}` |
 
+#### Last opening
+
+The last successful opening from the activity log of the Nuki Web API. It is updated with the next polling of the Web API, not immediately.
+All states are written before `date`, so use `date` as trigger in scripts: it also changes if the same user opens the door again.
+
+| Channel | State | Description (possbile Values) |
+|:------- |:----- |:----------------------------- |
+| lastOpening | - | Last opening of the door |
+| lastOpening | name | User or device that has opened the door (empty if unknown, e.g. if opened by hand) |
+| lastOpening | action | Action that has opened the door |
+| lastOpening | trigger | Trigger of the opening<br>`{"0": 'SYSTEM', "1": 'MANUAL', "2": 'BUTTON', "3": 'AUTOMATIC', "4": 'WEB', "5": 'APP', "6": 'AUTO LOCK', "7": 'ACCESSORY', "254": 'NUKI MODE', "255": 'KEYPAD'}` |
+| lastOpening | date | Time of the opening |
+
 #### General Config
 
 | Channel | State | Description (possbile Values) |
@@ -507,6 +520,9 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (GermanBluefox) Added the channel `lastOpening`, which shows who opened the door, when and how (#415)
+
 ### 3.0.0 (2026-12-28)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
