@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "nuki-extended",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "titleLang": {
       "en": "Nuki Smartlock & Opener",
       "de": "Nuki Smartlock & Opener",
@@ -29,6 +29,19 @@
       "uk": "Контролюйте та контролюйте свої Nuki Smartlock і Nuki Opener за допомогою ioBroker"
     },
     "news": {
+      "3.1.0": {
+        "en": "The devices can be viewed and controlled in the config manager of admin and in the settings of the instance. Opening the door must be confirmed\nAn action that was rejected by the bridge is no longer reported as successful\nAdded the channel `lastOpening`, which shows who opened the door, when and how (#415)",
+        "de": "Die Geräte können im Konfig-Manager von Admin und in den Einstellungen der Instanz angesehen und gesteuert werden. Das Öffnen der Tür muss bestätigt werden\nEine von der Bridge abgelehnte Aktion wird nicht mehr als erfolgreich gemeldet\nNeuer Kanal `lastOpening`: Er zeigt, wer die Tür wann und wie geöffnet hat (#415)",
+        "ru": "Устройства можно просматривать и управлять ими в менеджере конфигурации админа и в настройках экземпляра. Открытие двери нужно подтверждать\nДействие, отклонённое мостом, больше не считается успешным\nДобавлен канал `lastOpening`, который показывает, кто, когда и как открыл дверь (#415)",
+        "pt": "Os dispositivos podem ser vistos e controlados no gestor de configuração do admin e nas definições da instância. A abertura da porta deve ser confirmada\nUma ação rejeitada pela bridge já não é apresentada como bem-sucedida\nAdicionado o canal `lastOpening`, que mostra quem abriu a porta, quando e como (#415)",
+        "nl": "De apparaten kunnen worden bekeken en bediend in de configuratiebeheerder van admin en in de instellingen van de instantie. Het openen van de deur moet worden bevestigd\nEen door de bridge geweigerde actie wordt niet meer als geslaagd gemeld\nKanaal `lastOpening` toegevoegd, dat toont wie de deur wanneer en hoe heeft geopend (#415)",
+        "fr": "Les appareils peuvent être consultés et commandés dans le gestionnaire de configuration d'admin et dans les paramètres de l'instance. L'ouverture de la porte doit être confirmée\nUne action rejetée par le bridge n'est plus signalée comme réussie\nAjout du canal `lastOpening`, qui indique qui a ouvert la porte, quand et comment (#415)",
+        "it": "I dispositivi possono essere visualizzati e controllati nel gestore di configurazione di admin e nelle impostazioni dell'istanza. L'apertura della porta deve essere confermata\nUn'azione rifiutata dal bridge non viene più segnalata come riuscita\nAggiunto il canale `lastOpening`, che mostra chi ha aperto la porta, quando e come (#415)",
+        "es": "Los dispositivos se pueden ver y controlar en el gestor de configuración de admin y en los ajustes de la instancia. La apertura de la puerta debe confirmarse\nUna acción rechazada por el bridge ya no se notifica como correcta\nSe añadió el canal `lastOpening`, que muestra quién abrió la puerta, cuándo y cómo (#415)",
+        "pl": "Urządzenia można przeglądać i sterować nimi w menedżerze konfiguracji admina oraz w ustawieniach instancji. Otwarcie drzwi trzeba potwierdzić\nAkcja odrzucona przez bridge nie jest już zgłaszana jako udana\nDodano kanał `lastOpening`, który pokazuje, kto, kiedy i jak otworzył drzwi (#415)",
+        "uk": "Пристрої можна переглядати та керувати ними в менеджері конфігурації адміна та в налаштуваннях екземпляра. Відкриття дверей потрібно підтверджувати\nДія, відхилена мостом, більше не вважається успішною\nДодано канал `lastOpening`, який показує, хто, коли і як відчинив двері (#415)",
+        "zh-cn": "可以在 admin 的配置管理器和实例设置中查看和控制设备。开门必须确认\n被网桥拒绝的操作不再报告为成功\n新增通道 `lastOpening`，显示谁在何时以何种方式开了门 (#415)"
+      },
       "3.0.0": {
         "en": "Requires node.js >= 22.19, js-controller >= 7.2.5 and admin >= 8.3.5\nNew configuration dialog, the existing settings are kept\nThe tokens are stored encrypted, existing ones are taken over automatically\nDevices without a bridge can be controlled via the Nuki Web API\nEvery ring of the Opener is reported\nFixed Lock 'n' Go, the connection indicator and the action buttons",
         "de": "Benötigt node.js >= 22.19, js-controller >= 7.2.5 und admin >= 8.3.5\nNeuer Konfigurationsdialog, die bestehenden Einstellungen bleiben erhalten\nDie Tokens werden verschlüsselt gespeichert, bestehende werden automatisch übernommen\nGeräte ohne Bridge können über die Nuki Web API gesteuert werden\nJedes Klingeln am Opener wird gemeldet\nLock 'n' Go, die Verbindungsanzeige und die Aktionsschaltflächen wurden korrigiert",
@@ -95,19 +108,6 @@
         "zh-cn": "适配器需要节点.js 18和js控制器 QQ 现在5号\n依赖关系已更新"
       },
       "2.6.5": {
-        "en": "Fix some crash cases reported by Sentry",
-        "de": "Beheben Sie einige Crashfälle gemeldet von Sentry",
-        "ru": "Исправить некоторые случаи аварии, описанные Сентри",
-        "pt": "Corrigir alguns casos de acidente relatados por Sentry",
-        "nl": "Regel een aantal crash gevallen",
-        "fr": "Correction de certains cas de crash signalés par Sentry",
-        "it": "Fissa alcuni casi di crash segnalati da Sentry",
-        "es": "Arreglar algunos casos de accidentes reportados por Sentry",
-        "pl": "Fix niektóre przypadki katastrofy odnotowane przez Sentry'a",
-        "zh-cn": "九例Sentry报告的一些事故",
-        "uk": "Виправте деякі випадки збоїв, про які повідомляє Sentry"
-      },
-      "2.6.4": {
         "en": "Fix some crash cases reported by Sentry",
         "de": "Beheben Sie einige Crashfälle gemeldet von Sentry",
         "ru": "Исправить некоторые случаи аварии, описанные Сентри",

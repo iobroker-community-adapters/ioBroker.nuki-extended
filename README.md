@@ -524,7 +524,7 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.1.0 (2026-12-29)
 - (GermanBluefox) The devices can be viewed and controlled in the config manager of admin and in the settings of the instance. Opening the door must be confirmed
 - (GermanBluefox) An action that was rejected by the bridge is no longer reported as successful
 - (GermanBluefox) Added the channel `lastOpening`, which shows who opened the door, when and how (#415)
@@ -567,10 +567,6 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
 - (VierlingMt) Adding Nuki Smartlock 4.X and Pro Support, "toLowerCase" error fixed
 - (sbormann) Added deviceType 5 and fixed empty type variable
 - (mcm1957) Dependencies have been updated
-
-### 2.7.0 (2024-04-21)
-* (mcm1957) Adapter requires node.js 18 and js-controller >= 5 now
-* (mcm1957) Dependencies have been updated
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
