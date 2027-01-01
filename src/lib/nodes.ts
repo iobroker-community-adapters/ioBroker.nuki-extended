@@ -135,6 +135,9 @@ export const NODES: Record<string, NodeDefinition> = {
         role: 'text',
     },
 
+    actions: { description: 'Actions of the bridge', role: 'channel' },
+    scanResults: { description: 'Devices found by the bridge', role: 'channel' },
+
     // BRIDGE - CALLBACKS
     callbacks: { description: 'Callbacks of the Bridge', role: 'channel' },
     'callbacks.list': { description: 'List of callbacks', role: 'json' },

@@ -536,6 +536,9 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (Brainbug01) Fixed missing parent objects of a bridge: the channels `actions`, `scanResults` and `scanResults.<n>` are created now
+
 ### 3.2.0 (2026-12-29)
 - (GermanBluefox) Added the web component `<iob-nuki-lock>` for vis-2 and other hosts: a card that shows and controls a Smart Lock or an Opener
 
