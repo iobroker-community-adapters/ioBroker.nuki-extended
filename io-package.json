@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "nuki-extended",
-    "version": "3.2.0",
+    "version": "3.2.1",
     "titleLang": {
       "en": "Nuki Smartlock & Opener",
       "de": "Nuki Smartlock & Opener",
@@ -29,6 +29,19 @@
       "uk": "Контролюйте та контролюйте свої Nuki Smartlock і Nuki Opener за допомогою ioBroker"
     },
     "news": {
+      "3.2.1": {
+        "en": "Adapter requires node.js >= 22.22.2 now\nThe devices and events of a bridge, that was offline at the start of the adapter, are now available without a restart (#255)\n`doorState` and `closed` are no longer overwritten with an old value of the Nuki Web API after an event of the bridge (#306)\nOnly the last 50 log entries are requested, as the Nuki Web API does not allow more (#412)\nDescribed the required permissions of the token for the Nuki Web API (#273)\nFixed missing parent objects of a bridge: the channels `actions`, `scanResults` and `scanResults.<n>` are created now",
+        "de": "Der Adapter benötigt jetzt node.js >= 22.22.2\nDie Geräte und Ereignisse einer Bridge, die beim Start des Adapters offline war, sind jetzt ohne Neustart verfügbar (#255)\n`doorState` und `closed` werden nach einem Ereignis der Bridge nicht mehr mit einem alten Wert der Nuki Web API überschrieben (#306)\nEs werden nur noch die letzten 50 Protokolleinträge abgefragt, da die Nuki Web API nicht mehr erlaubt (#412)\nDie erforderlichen Berechtigungen des Tokens für die Nuki Web API sind jetzt beschrieben (#273)\nFehlende übergeordnete Objekte einer Bridge behoben: Die Kanäle `actions`, `scanResults` und `scanResults.<n>` werden jetzt angelegt",
+        "ru": "Адаптеру теперь требуется node.js >= 22.22.2\nУстройства и события моста, который был недоступен при запуске адаптера, теперь доступны без перезапуска (#255)\n`doorState` и `closed` больше не перезаписываются старым значением Nuki Web API после события моста (#306)\nЗапрашиваются только последние 50 записей журнала, так как Nuki Web API не разрешает больше (#412)\nОписаны необходимые права токена для Nuki Web API (#273)\nИсправлено отсутствие родительских объектов моста: каналы `actions`, `scanResults` и `scanResults.<n>` теперь создаются",
+        "pt": "O adaptador requer agora node.js >= 22.22.2\nOs dispositivos e eventos de uma bridge que estava offline no arranque do adaptador ficam agora disponíveis sem reiniciar (#255)\n`doorState` e `closed` já não são substituídos por um valor antigo da Nuki Web API após um evento da bridge (#306)\nSão pedidas apenas as últimas 50 entradas do registo, pois a Nuki Web API não permite mais (#412)\nDescritas as permissões necessárias do token para a Nuki Web API (#273)\nCorrigidos os objetos pai em falta de uma bridge: os canais `actions`, `scanResults` e `scanResults.<n>` são agora criados",
+        "nl": "De adapter vereist nu node.js >= 22.22.2\nDe apparaten en gebeurtenissen van een bridge die bij het starten van de adapter offline was, zijn nu zonder herstart beschikbaar (#255)\n`doorState` en `closed` worden na een gebeurtenis van de bridge niet meer overschreven met een oude waarde van de Nuki Web API (#306)\nAlleen de laatste 50 logboekvermeldingen worden opgevraagd, omdat de Nuki Web API niet meer toestaat (#412)\nDe vereiste rechten van het token voor de Nuki Web API zijn beschreven (#273)\nOntbrekende bovenliggende objecten van een bridge opgelost: de kanalen `actions`, `scanResults` en `scanResults.<n>` worden nu aangemaakt",
+        "fr": "L'adaptateur nécessite désormais node.js >= 22.22.2\nLes appareils et les événements d'un bridge hors ligne au démarrage de l'adaptateur sont désormais disponibles sans redémarrage (#255)\n`doorState` et `closed` ne sont plus écrasés par une ancienne valeur de la Nuki Web API après un événement du bridge (#306)\nSeules les 50 dernières entrées du journal sont demandées, car la Nuki Web API n'en autorise pas davantage (#412)\nLes autorisations requises du jeton pour la Nuki Web API sont décrites (#273)\nCorrection des objets parents manquants d'un bridge : les canaux `actions`, `scanResults` et `scanResults.<n>` sont désormais créés",
+        "it": "L'adattatore richiede ora node.js >= 22.22.2\nI dispositivi e gli eventi di un bridge che era offline all'avvio dell'adattatore sono ora disponibili senza riavvio (#255)\n`doorState` e `closed` non vengono più sovrascritti con un vecchio valore della Nuki Web API dopo un evento del bridge (#306)\nVengono richieste solo le ultime 50 voci del registro, perché la Nuki Web API non ne consente di più (#412)\nDescritte le autorizzazioni richieste del token per la Nuki Web API (#273)\nCorretti gli oggetti padre mancanti di un bridge: i canali `actions`, `scanResults` e `scanResults.<n>` vengono ora creati",
+        "es": "El adaptador requiere ahora node.js >= 22.22.2\nLos dispositivos y eventos de un bridge que estaba desconectado al iniciar el adaptador ahora están disponibles sin reiniciar (#255)\n`doorState` y `closed` ya no se sobrescriben con un valor antiguo de la Nuki Web API después de un evento del bridge (#306)\nSolo se solicitan las últimas 50 entradas del registro, ya que la Nuki Web API no permite más (#412)\nSe describen los permisos necesarios del token para la Nuki Web API (#273)\nCorregidos los objetos superiores que faltaban en un bridge: ahora se crean los canales `actions`, `scanResults` y `scanResults.<n>`",
+        "pl": "Adapter wymaga teraz node.js >= 22.22.2\nUrządzenia i zdarzenia bridge, który był offline przy starcie adaptera, są teraz dostępne bez ponownego uruchomienia (#255)\n`doorState` i `closed` nie są już nadpisywane starą wartością z Nuki Web API po zdarzeniu z bridge (#306)\nPobieranych jest tylko 50 ostatnich wpisów dziennika, ponieważ Nuki Web API nie pozwala na więcej (#412)\nOpisano wymagane uprawnienia tokena dla Nuki Web API (#273)\nNaprawiono brakujące obiekty nadrzędne bridge: kanały `actions`, `scanResults` i `scanResults.<n>` są teraz tworzone",
+        "uk": "Адаптеру тепер потрібен node.js >= 22.22.2\nПристрої та події моста, який був недоступний під час запуску адаптера, тепер доступні без перезапуску (#255)\n`doorState` і `closed` більше не перезаписуються старим значенням Nuki Web API після події моста (#306)\nЗапитуються лише останні 50 записів журналу, оскільки Nuki Web API не дозволяє більше (#412)\nОписано необхідні права токена для Nuki Web API (#273)\nВиправлено відсутність батьківських об'єктів моста: канали `actions`, `scanResults` і `scanResults.<n>` тепер створюються",
+        "zh-cn": "适配器现在需要 node.js >= 22.22.2\n适配器启动时处于离线状态的网桥，其设备和事件现在无需重启即可使用 (#255)\n网桥事件发生后，`doorState` 和 `closed` 不再被 Nuki Web API 的旧值覆盖 (#306)\n仅请求最近 50 条日志，因为 Nuki Web API 不允许更多 (#412)\n说明了 Nuki Web API 令牌所需的权限 (#273)\n修复了网桥缺少父对象的问题：现在会创建通道 `actions`、`scanResults` 和 `scanResults.<n>`"
+      },
       "3.2.0": {
         "en": "Added the web component `<iob-nuki-lock>` for vis-2 and other hosts: a card that shows and controls a Smart Lock or an Opener",
         "de": "Neue Web-Component `<iob-nuki-lock>` für vis-2 und andere Hosts: eine Karte, die ein Smart Lock oder einen Opener anzeigt und steuert",
@@ -106,19 +119,6 @@
         "pl": "Adapter wymaga node.js > = 22\nAdapter wymaga admin > = 7.7.22\nAdapter wymaga sterownika js- > = 6.0.11\nDodanie błędu Nuki Smartlock 4.X i Pro Support, \"toLowerCase\"\nDodano deviceType 5 i ustawiono zmienną typu pustego\nZaktualizowano zależności",
         "uk": "Адаптер вимагає node.js >= 22 тепер\nАдаптер вимагає адмін >= 7.7.22 тепер\nАдаптер вимагає js-controller >=6.0.11 тепер\nДодавання Nuki Smartlock 4.X і Pro Підтримка, \"toLowerCase\" виправлено помилку\nДодано пристрійТип 5 і фіксований порожній тип змінної\nЗалежність було оновлено",
         "zh-cn": "适配器需要节点.js 现在22\n适任者需要管理员 \\ 7.7.22 现在\n适配器需要js控制器 现在6.0.11\n添加 Nuki Smartlock 4. X 和 Pro Support, “ to LowerCase” 错误固定\n添加设备 Type 5 和固定空类型变量\n依赖关系已更新"
-      },
-      "2.7.0": {
-        "en": "Adapter requires node.js 18 and js-controller >= 5 now\nDependencies have been updated",
-        "de": "Adapter benötigt node.js 18 und js-controller >= 5 jetzt\nAbhängigkeiten wurden aktualisiert",
-        "ru": "Адаптер требует node.js 18 и js-controller >= 5 сейчас\nЗависимость обновлена",
-        "pt": "Adapter requer node.js 18 e js-controller >= 5 agora\nAs dependências foram atualizadas",
-        "nl": "Adapter vereist node.js 18 en js-controller Nu 5\nAfhankelijkheden zijn bijgewerkt",
-        "fr": "Adaptateur nécessite node.js 18 et js-controller >= 5 maintenant\nLes dépendances ont été actualisées",
-        "it": "Adattatore richiede node.js 18 e js-controller >= 5 ora\nLe dipendenze sono state aggiornate",
-        "es": "Adaptador requiere node.js 18 y js-controller √= 5 ahora\nSe han actualizado las dependencias",
-        "pl": "Adapter wymaga node.js 18 i sterownika js- > = 5 teraz\nZaktualizowano zależności",
-        "uk": "Адаптер вимагає node.js 18 і js-controller >= 5 тепер\nЗалежність було оновлено",
-        "zh-cn": "适配器需要节点.js 18和js控制器 QQ 现在5号\n依赖关系已更新"
       }
     },
     "authors": [

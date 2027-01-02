@@ -546,7 +546,7 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 3.2.1 (2027-01-02)
 - (copilot) Adapter requires node.js >= 22.22.2 now
 - (GermanBluefox) The devices and events of a bridge, that was offline at the start of the adapter, are now available without a restart (#255)
 - (GermanBluefox) `doorState` and `closed` are no longer overwritten with an old value of the Nuki Web API after an event of the bridge (#306)
@@ -588,10 +588,6 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
 ### 2.8.2 (2026-05-14)
 - (mcm1957) Missing translations have been added.
 - (mcm1957) Dependencies have been updated
-
-### 2.8.1 (2026-05-13)
-- (copilot) Migrated linting setup to ESLint 9 with the shared `@iobroker/eslint-config`.
-- (copilot) Resolved ESLint error findings in adapter core files and aligned linting ignores for legacy frontend scripts.
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
