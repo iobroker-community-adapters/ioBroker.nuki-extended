@@ -65,8 +65,21 @@ Alternatively, get the token of your hardware bridge manually (does not work for
 Do the following, to use the Nuki Web API:
 
 1. Retrieve a token at https://web.nuki.io/de/#/admin/web-api
+
+   The token needs the following permissions. If one is missing, the log shows `401 - Your access token is not authorized` for the related request:
+
+   | Permission | Required for |
+   |:---------- |:------------ |
+   | `smartlock` or `smartlock.readOnly` | Devices and their states |
+   | `smartlock.log` | Logs, last opening and notifications |
+   | `smartlock.action` | Actions, e.g. lock and unlock |
+   | `smartlock.auth` | Users (only if their synchronisation is turned on) |
+   | `smartlock.config` | Changing the configuration of the devices |
+
 2. Use this token in the nuki-extended adapter
 3. Make sure your nuki devices are published on the Nuki Web API (use the Smartphone App via Settings `Activate Nuki Web`)
+
+The Nuki Web API is optional, if you use a bridge. Without a token only the Nuki Bridge API is used.
 
 
 ## Device manager
@@ -160,7 +173,7 @@ A lock will be created as device with the name pattern ```door__<name of door>``
 | - | id | ID of the Nuki |
 | - | name | Name of the Nuki |
 | - | type | Type of device |
-| - | logs | Logs / History of Nuki |
+| - | logs | Logs / History of Nuki (the last 50 entries) |
 | - | bridgeId | Bridge ID of the Nuki |
 
 #### Information
@@ -527,9 +540,6 @@ on({id: 'nuki-extended.0.openers.opener.state.ringStateUpdate', change: "any", a
 
 
 ## Changelog
-
-### **WORK IN PROGRESS**
-- (copilot) Adapter requires node.js >= 22.22.2 now
 Please see [release page](https://github.com/iobroker-community-adapters/ioBroker.nuki-extended/releases) for changelog and detailed information.
 
 <!--
@@ -537,6 +547,11 @@ Please see [release page](https://github.com/iobroker-community-adapters/ioBroke
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- (copilot) Adapter requires node.js >= 22.22.2 now
+- (GermanBluefox) The devices and events of a bridge, that was offline at the start of the adapter, are now available without a restart (#255)
+- (GermanBluefox) `doorState` and `closed` are no longer overwritten with an old value of the Nuki Web API after an event of the bridge (#306)
+- (GermanBluefox) Only the last 50 log entries are requested, as the Nuki Web API does not allow more (#412)
+- (GermanBluefox) Described the required permissions of the token for the Nuki Web API (#273)
 - (Brainbug01) Fixed missing parent objects of a bridge: the channels `actions`, `scanResults` and `scanResults.<n>` are created now
 
 ### 3.2.0 (2026-12-29)

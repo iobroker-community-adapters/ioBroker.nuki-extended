@@ -19,6 +19,9 @@ const DEVICE_TYPES: Record<
     5: { type: 'Smartlock', channel: 'smartlocks', actions: LOCK.ACTIONS },
 };
 
+/** Time in ms, in which the Web API may still deliver an older state of the door sensor than the bridge */
+const DOOR_SYNC_TIME = 30_000;
+
 /**
  * Get the name of the state for an action.
  *
@@ -171,6 +174,23 @@ export class NukiDevices {
     }
 
     /**
+     * Ensure that the Web API does not overwrite the state of the door sensor with an old one (#306).
+     *
+     * The bridge reports a change immediately, but the servers of Nuki need some time to process it. Without polling
+     * the old state would stay until the next event.
+     *
+     * @param device the device
+     * @param state state of the payload
+     */
+    private checkDoor(device: NukiDevice, state: Record<string, any>): void {
+        if (state.doorsensorState > 1) {
+            device.lastDoorUpdate = Date.now();
+        } else if (device.lastDoorUpdate && Date.now() - device.lastDoorUpdate < DOOR_SYNC_TIME) {
+            delete state.doorState;
+        }
+    }
+
+    /**
      * Update the states of a device based on the payload of an API.
      *
      * @param payload payload of one of the APIs
@@ -220,6 +240,7 @@ export class NukiDevices {
         if (state) {
             // add additional states
             if (device.type === 'Smartlock' || device.type === 'Smart Door') {
+                this.checkDoor(device, state);
                 if (state.doorState) {
                     state.closed = state.doorState;
                 } else if (state.doorsensorState > 1) {

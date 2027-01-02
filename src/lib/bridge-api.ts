@@ -29,6 +29,10 @@ interface NukiBridge {
     infoRead: boolean;
     /** The last request of the info failed */
     infoFailed: boolean;
+    /** The devices could not be read and must be read again, as soon as the bridge is reachable */
+    devicesFailed: boolean;
+    /** The callbacks could not be read and must be initialized again, as soon as the bridge is reachable */
+    callbacksFailed: boolean;
 }
 
 /** Get the first external IPv4 address of this host */
@@ -90,6 +94,8 @@ export class BridgeApi {
                     callbacks: [],
                     infoRead: false,
                     infoFailed: false,
+                    devicesFailed: false,
+                    callbacksFailed: false,
                 });
             } catch (err) {
                 this.adapter.log.error(
@@ -136,6 +142,9 @@ export class BridgeApi {
     }
 
     private startServer(): void {
+        if (this.server || this.unloaded) {
+            return;
+        }
         const app = express();
         app.use(express.json());
         app.use(express.urlencoded({ extended: false }));
@@ -191,7 +200,9 @@ export class BridgeApi {
     private async initCallbacks(bridge: NukiBridge): Promise<boolean> {
         try {
             bridge.callbacks = await bridge.instance.getCallbacks();
+            bridge.callbacksFailed = false;
         } catch (err) {
+            bridge.callbacksFailed = true;
             this.adapter.log.debug(`Error retrieving callbacks (${errorMessage(err)})!`);
             return false;
         }
@@ -352,6 +363,7 @@ export class BridgeApi {
         bridge.instance
             .list()
             .then(nukis => {
+                bridge.devicesFailed = false;
                 this.adapter.log.debug(
                     `getBridgeApi() [forcePlainToken: ${bridge.instance.forcePlainToken === true}]: ${JSON.stringify(nukis)}`,
                 );
@@ -366,9 +378,13 @@ export class BridgeApi {
             })
             .catch((err: unknown) => {
                 const message = errorMessage(err);
-                this.logRequestError(bridge, 'list', message);
+                // do not flood the log, if the request fails again
+                this.logRequestError(bridge, 'list', message, bridge.devicesFailed ? 'debug' : 'warn');
 
-                if ((message.includes('503') || message.includes('socket hang up')) && !this.unloaded) {
+                const retrySoon = message.includes('503') || message.includes('socket hang up');
+                // all other errors: read the devices again, as soon as the bridge is reachable
+                bridge.devicesFailed = !retrySoon;
+                if (retrySoon && !this.unloaded) {
                     this.adapter.log.info('Trying again in 10s..');
                     this.adapter.setTimeout(() => this.readDevices(bridge), RETRY_DELAY);
                 }
@@ -402,6 +418,7 @@ export class BridgeApi {
                     bridge.infoFailed = false;
                     if (!this.unloaded) {
                         this.processInfo(bridge, info);
+                        this.retryFailed(bridge);
                     }
                 },
                 (err: unknown) => {
@@ -426,6 +443,24 @@ export class BridgeApi {
                     this.adapter.setTimeout(() => this.readInfo(bridge), BRIDGE_CHECK_INTERVAL);
                 }
             });
+    }
+
+    /**
+     * Repeat the requests, which failed because the bridge was not reachable, e.g. at the start of the adapter.
+     *
+     * @param bridge the bridge, which is reachable now
+     */
+    private retryFailed(bridge: NukiBridge): void {
+        if (bridge.devicesFailed) {
+            this.readDevices(bridge);
+        }
+        if (bridge.callbacksFailed) {
+            void this.initCallbacks(bridge).then(connected => {
+                if (connected) {
+                    this.startServer();
+                }
+            });
+        }
     }
 
     private setConnected(bridge: NukiBridge, connected: boolean): void {

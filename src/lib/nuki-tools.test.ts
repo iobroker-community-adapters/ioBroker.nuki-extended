@@ -91,7 +91,7 @@ describe('Ring of the Opener', () => {
 });
 
 describe('Door sensor', () => {
-    function getClosed(state: Record<string, unknown>): unknown {
+    function create(): { library: Library; devices: NukiDevices } {
         const adapter = {
             namespace: 'nuki-extended.0',
             log: { debug: () => {}, warn: () => {}, error: () => {} },
@@ -100,7 +100,12 @@ describe('Door sensor', () => {
             setState: (id: string) => Promise.resolve(id),
         } as unknown as AdapterInstance;
         const library = new Library(adapter, { nodes: NODES });
-        new NukiDevices(adapter, library).update({ nukiId: 5, name: 'Door', deviceType: 4, state });
+        return { library, devices: new NukiDevices(adapter, library) };
+    }
+
+    function getClosed(state: Record<string, unknown>): unknown {
+        const { library, devices } = create();
+        devices.update({ nukiId: 5, name: 'Door', deviceType: 4, state });
         return library.getDeviceState('smartlocks.door.state.closed');
     }
 
@@ -116,5 +121,31 @@ describe('Door sensor', () => {
 
     it('creates no state without an active sensor at the bridge', () => {
         assert.equal(getClosed({ doorsensorState: 1 }), null);
+    });
+
+    // #306: the door stayed open, as the Web API has delivered the old state after the event of the bridge
+    it('keeps the state of the bridge, until the Web API is up to date', () => {
+        const { library, devices } = create();
+        const getStates = (): unknown[] =>
+            ['doorState', 'closed'].map(state => library.getDeviceState(`smartlocks.door.state.${state}`));
+        const update = (state: Record<string, unknown>): void =>
+            devices.update({ nukiId: 5, name: 'Door', deviceType: 4, state });
+
+        update({ doorsensorState: 3 });
+        update({ doorsensorState: 2 });
+        update({ doorState: 3 });
+        assert.deepEqual(getStates(), [2, true]);
+
+        // later the Web API is used again, e.g. if an event of the bridge was lost
+        devices.get('5')!.lastDoorUpdate! -= 30_000;
+        update({ doorState: 3 });
+        assert.deepEqual(getStates(), [3, false]);
+    });
+
+    it('uses the Web API, if the bridge reports no active sensor', () => {
+        const { library, devices } = create();
+        devices.update({ nukiId: 5, name: 'Door', deviceType: 4, state: { doorsensorState: 1 } });
+        devices.update({ nukiId: 5, state: { doorState: 2 } });
+        assert.equal(library.getDeviceState('smartlocks.door.state.closed'), true);
     });
 });

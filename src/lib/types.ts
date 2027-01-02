@@ -48,6 +48,8 @@ export interface NukiDevice {
     bridge: string | number | null;
     /** Time of the last ring in ms */
     lastRing?: number;
+    /** Time in ms, when a bridge has reported the state of the door sensor */
+    lastDoorUpdate?: number;
     /** Set only if the device is known by a bridge */
     instance?: Nuki;
     config?: Record<string, any>;
