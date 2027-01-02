@@ -42,12 +42,12 @@ describe('NukiWebClient', () => {
 
     it('reads all lists and reuses the connections', async () => {
         await client.getSmartlocks();
-        await client.getLogs(LOCK_ID, 1000);
+        await client.getLogs(LOCK_ID, 50);
         await client.getUsers(LOCK_ID);
         await client.getNotifications();
         assert.deepEqual(requests, [
             'GET /smartlock Bearer abc',
-            `GET /smartlock/${LOCK_ID}/log?limit=1000 Bearer abc`,
+            `GET /smartlock/${LOCK_ID}/log?limit=50 Bearer abc`,
             `GET /smartlock/${LOCK_ID}/auth Bearer abc`,
             'GET /notification Bearer abc',
         ]);

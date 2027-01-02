@@ -7,6 +7,8 @@ import { errorMessage, type NukiPayload } from './types';
 
 /** Minimal interval for polling in seconds */
 const MIN_REFRESH_INTERVAL = 5;
+/** Maximal number of log entries, which the Web API allows to request */
+const MAX_LOG_ENTRIES = 50;
 /** Delay in ms for reading the devices after a change */
 const REFRESH_DELAY_AFTER_CHANGE = 3000;
 
@@ -176,10 +178,10 @@ export class WebApi {
     private async readDetails(smartlockId: number, path: string): Promise<void> {
         // get logs
         await this.request('logs', async api => {
-            const log = await api.getLogs(smartlockId, 1000);
+            const log = await api.getLogs(smartlockId, MAX_LOG_ENTRIES);
             this.library.set(
                 { node: `${path}.logs`, description: 'Logs / History of Nuki', role: 'history' },
-                JSON.stringify(log.slice(0, 250)),
+                JSON.stringify(log),
             );
 
             // compare with the stored time, so a restart does not report an old opening again

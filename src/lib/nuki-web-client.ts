@@ -41,7 +41,7 @@ export class NukiWebClient {
      * Get the last log entries of a device.
      *
      * @param smartlockId ID of the device
-     * @param limit maximal number of entries
+     * @param limit maximal number of entries. The API allows up to 50
      */
     getLogs(smartlockId: number, limit: number): Promise<Record<string, any>[]> {
         return this.getList(`smartlock/${smartlockId}/log?limit=${limit}`);
